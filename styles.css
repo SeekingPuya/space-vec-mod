@@ -163,11 +163,11 @@ h1 {
 /* ============================================================
    Main content grid
    ============================================================ */
-main { flex: 1; padding: 1rem 1.2rem 2rem; }
+main { flex: 1; padding: .7rem 1rem 1.5rem; }
 
 .content-grid {
   display: grid;
-  grid-template-columns: 62fr 38fr;
+  grid-template-columns: 68fr 32fr;
   gap: 1.2rem;
   align-items: start;
 }
@@ -182,14 +182,14 @@ main { flex: 1; padding: 1rem 1.2rem 2rem; }
 .diagrams-col {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: .6rem;
 }
 
 .plot-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: .8rem 1rem;
+  padding: .55rem .8rem;
   box-shadow: var(--shadow);
 }
 
@@ -222,6 +222,10 @@ main { flex: 1; padding: 1rem 1.2rem 2rem; }
 }
 
 .plot-svg--square {
+  max-height: 260px;
+}
+
+.plot-svg--unroll {
   max-height: 260px;
 }
 

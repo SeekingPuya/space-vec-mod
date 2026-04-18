@@ -240,6 +240,502 @@ const Render = (() => {
   }
 
   /* ============================================================
+     GENERIC PHASOR UNROLL PLOT
+     Left: phasor circle (rotating vector + trail + projections)
+     Right: scrolling x(t) and y(t) sine traces with connector lines
+     ViewBox: 0 0 600 300
+
+     opts:
+       .xLabel  {string}  – horizontal axis name in circle (e.g. 'α', 'd', 'x')
+       .yLabel  {string}  – vertical axis name in circle   (e.g. 'β', 'q', 'y')
+       .traceLabelX {string} – label in trace panel header for x-component
+       .traceLabelY {string} – label in trace panel header for y-component
+       .colorX  {string}  – color for x/horizontal component
+       .colorY  {string}  – color for y/vertical component
+       .color2X {string}  – rotor x color (Tab C)
+       .color2Y {string}  – rotor y color (Tab C)
+       .maxVal  {number}
+       .windowT {number}
+     update(t, x1, y1, x2?, y2?)
+     ============================================================ */
+
+  function initPhasorUnrollPlot(svgEl, opts = {}) {
+    const W = 600, H = 300;
+
+    /* ---- Layout ---- */
+    const CIRCLE_W = 280;            // width of left phasor panel
+    const TRACE_X0 = CIRCLE_W + 4;  // x start of right trace panel
+    const TRACE_W  = W - TRACE_X0;  // width of right trace panel
+    const PAD_CIRCLE = 26;
+    const cx = CIRCLE_W / 2;
+    const cy = H / 2;
+
+    const PAD_TT = 18, PAD_BT = 22, PAD_LT = 10, PAD_RT = 8;
+    const TW = TRACE_W - PAD_LT - PAD_RT;
+    const TH = H - PAD_TT - PAD_BT;
+    const tcy = PAD_TT + TH / 2;    // y center of trace area
+
+    const maxVal  = opts.maxVal  ?? 1.0;
+    const windowT = opts.windowT ?? 10;
+    const cAlpha  = opts.colorX  ?? opts.colorAlpha  ?? '#e67e22';
+    const cBeta   = opts.colorY  ?? opts.colorBeta   ?? '#3498db';
+    const c2Alpha = opts.color2X ?? opts.color2Alpha ?? '#f39c12';
+    const c2Beta  = opts.color2Y ?? opts.color2Beta  ?? '#8e44ad';
+    const xLbl    = opts.xLabel  ?? 'α';
+    const yLbl    = opts.yLabel  ?? 'β';
+    const traceLblX = opts.traceLabelX ?? xLbl + '(t)';
+    const traceLblY = opts.traceLabelY ?? yLbl + '(t)';
+
+    const circleR = (CIRCLE_W / 2 - PAD_CIRCLE);
+    const circleScale = circleR / maxVal;  // px per p.u. in phasor circle
+
+    svgEl.innerHTML = '';
+
+    /* ================================================================
+       DEFS: clip paths + arrow markers
+       ================================================================ */
+    const defs = el('defs');
+
+    /* Clip: circle panel */
+    const cpCircle = el('clipPath', { id: `cpC-${svgEl.id}` });
+    cpCircle.appendChild(el('rect', { x: 0, y: 0, width: CIRCLE_W, height: H }));
+    defs.appendChild(cpCircle);
+
+    /* Clip: trace panel */
+    const cpTrace = el('clipPath', { id: `cpT-${svgEl.id}` });
+    cpTrace.appendChild(el('rect', {
+      x: TRACE_X0 + PAD_LT, y: PAD_TT,
+      width: TW, height: TH,
+    }));
+    defs.appendChild(cpTrace);
+
+    /* Arrow markers for phasor */
+    function makeMarker(id, color) {
+      const m = el('marker', {
+        id, markerWidth: '8', markerHeight: '8',
+        refX: '6', refY: '3', orient: 'auto',
+      });
+      m.appendChild(el('path', { d: 'M0,0 L0,6 L8,3 z', fill: color }));
+      defs.appendChild(m);
+    }
+    makeMarker(`mA1-${svgEl.id}`, cAlpha);
+    makeMarker(`mA2-${svgEl.id}`, c2Alpha);
+
+    svgEl.appendChild(defs);
+
+    /* ================================================================
+       DIVIDER line between circle and trace panels
+       ================================================================ */
+    svgEl.appendChild(el('line', {
+      x1: CIRCLE_W + 1, y1: 0, x2: CIRCLE_W + 1, y2: H,
+      stroke: '#2e3350', 'stroke-width': '1',
+    }));
+
+    /* ================================================================
+       PHASOR CIRCLE (left panel)
+       ================================================================ */
+
+    /* Background */
+    svgEl.appendChild(el('rect', {
+      x: 0, y: 0, width: CIRCLE_W, height: H,
+      fill: '#1a1d27', rx: '0',
+    }));
+
+    /* Grid circles */
+    for (const r of [0.33, 0.67, 1.0]) {
+      svgEl.appendChild(el('circle', {
+        cx, cy, r: r * circleR,
+        fill: 'none', stroke: '#252940', 'stroke-width': r === 1.0 ? '1' : '0.7',
+      }));
+    }
+
+    /* Axes in circle */
+    svgEl.appendChild(el('line', {
+      x1: PAD_CIRCLE, y1: cy, x2: CIRCLE_W - PAD_CIRCLE, y2: cy,
+      stroke: '#3a4060', 'stroke-width': '1',
+    }));
+    svgEl.appendChild(el('line', {
+      x1: cx, y1: PAD_CIRCLE, x2: cx, y2: H - PAD_CIRCLE,
+      stroke: '#3a4060', 'stroke-width': '1',
+    }));
+
+    /* Axis labels */
+    svgEl.appendChild(el('text', {
+      x: CIRCLE_W - PAD_CIRCLE + 4, y: cy + 4,
+      fill: cAlpha, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
+      'font-weight': 'bold',
+    })).textContent = xLbl;
+
+    svgEl.appendChild(el('text', {
+      x: cx + 5, y: PAD_CIRCLE - 4,
+      fill: cBeta, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
+      'font-weight': 'bold',
+    })).textContent = yLbl;
+
+    /* Max value ticks */
+    svgEl.appendChild(el('text', {
+      x: cx + circleR + 2, y: cy - 3,
+      fill: '#505878', 'font-size': '8', 'font-family': 'Segoe UI,sans-serif',
+    })).textContent = maxVal.toFixed(1);
+    svgEl.appendChild(el('text', {
+      x: cx + 3, y: cy - circleR - 3,
+      fill: '#505878', 'font-size': '8', 'font-family': 'Segoe UI,sans-serif',
+    })).textContent = maxVal.toFixed(1);
+
+    /* Phasor trail */
+    const phasorTrail = el('polyline', {
+      fill: 'none', stroke: cAlpha, 'stroke-width': '1.4', opacity: '0.4',
+    });
+    svgEl.appendChild(phasorTrail);
+
+    const phasorTrail2 = el('polyline', {
+      fill: 'none', stroke: c2Alpha, 'stroke-width': '1.2', opacity: '0.35',
+      'stroke-dasharray': '5 3',
+    });
+    svgEl.appendChild(phasorTrail2);
+
+    /* Projection lines from tip to axes (α: horizontal, β: vertical) */
+    const projAlpha = el('line', {
+      x1: cx, y1: cy, x2: cx, y2: cy,
+      stroke: cAlpha, 'stroke-width': '1.2', 'stroke-dasharray': '4 3', opacity: '0.7',
+    });
+    svgEl.appendChild(projAlpha);
+
+    const projBeta = el('line', {
+      x1: cx, y1: cy, x2: cx, y2: cy,
+      stroke: cBeta, 'stroke-width': '1.2', 'stroke-dasharray': '4 3', opacity: '0.7',
+    });
+    svgEl.appendChild(projBeta);
+
+    /* Projection dots on axes */
+    const dotOnAlphaAxis = el('circle', { cx, cy, r: 4, fill: cAlpha });
+    const dotOnBetaAxis  = el('circle', { cx, cy, r: 4, fill: cBeta });
+    svgEl.appendChild(dotOnAlphaAxis);
+    svgEl.appendChild(dotOnBetaAxis);
+
+    /* Phasor vector arrow */
+    const phasorArrow = el('line', {
+      x1: cx, y1: cy, x2: cx, y2: cy,
+      stroke: '#e2e8f0', 'stroke-width': '2.5',
+      'marker-end': `url(#mA1-${svgEl.id})`,
+    });
+    svgEl.appendChild(phasorArrow);
+
+    const phasorArrow2 = el('line', {
+      x1: cx, y1: cy, x2: cx, y2: cy,
+      stroke: c2Alpha, 'stroke-width': '2',
+      'stroke-dasharray': '6 3',
+      'marker-end': `url(#mA2-${svgEl.id})`,
+    });
+    svgEl.appendChild(phasorArrow2);
+
+    /* Tip dot */
+    const tipDot = el('circle', { cx, cy, r: 3.5, fill: '#e2e8f0' });
+    svgEl.appendChild(tipDot);
+
+    /* Angle arc */
+    const ARC_R = 20;
+    const angleArc = el('path', {
+      fill: 'none', stroke: '#f1c40f', 'stroke-width': '1.2', opacity: '0.75',
+    });
+    svgEl.appendChild(angleArc);
+
+    /* Angle label */
+    const angleLbl = el('text', {
+      x: cx + ARC_R + 8, y: cy - 6,
+      fill: '#f1c40f', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+    });
+    angleLbl.textContent = 'θ';
+    svgEl.appendChild(angleLbl);
+
+    /* Magnitude text */
+    const magText = el('text', {
+      x: CIRCLE_W - 4, y: 12,
+      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'end',
+      'font-family': 'Segoe UI,sans-serif',
+    });
+    svgEl.appendChild(magText);
+
+    /* ================================================================
+       TRACE PANEL (right panel)
+       ================================================================ */
+
+    /* Background */
+    svgEl.appendChild(el('rect', {
+      x: TRACE_X0, y: 0, width: TRACE_W, height: H,
+      fill: '#1a1d27',
+    }));
+
+    const TX0 = TRACE_X0 + PAD_LT;  // left edge of drawable trace area
+    const TX1 = TX0 + TW;           // right edge (= "now" cursor)
+
+    /* Zero line */
+    svgEl.appendChild(el('line', {
+      x1: TX0, y1: tcy, x2: TX1, y2: tcy,
+      stroke: '#3a4060', 'stroke-width': '0.8', 'stroke-dasharray': '3 3',
+    }));
+
+    /* ±1 grid lines */
+    for (const v of [-maxVal, maxVal]) {
+      const gy = tcy - (v / maxVal) * (TH / 2);
+      svgEl.appendChild(el('line', {
+        x1: TX0, y1: gy, x2: TX1, y2: gy,
+        stroke: '#252940', 'stroke-width': '0.6',
+      }));
+      svgEl.appendChild(el('text', {
+        x: TX0 - 2, y: gy + 3,
+        fill: '#505878', 'font-size': '8', 'text-anchor': 'end',
+        'font-family': 'Segoe UI,sans-serif',
+      })).textContent = v.toFixed(1);
+    }
+
+    /* Trace panel axis labels */
+    svgEl.appendChild(el('text', {
+      x: TX0 + TW / 2, y: PAD_TT - 4,
+      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'middle',
+      'font-family': 'Segoe UI,sans-serif',
+    })).textContent = `${traceLblX}  ${traceLblY}`;
+
+    svgEl.appendChild(el('text', {
+      x: TX1, y: H - PAD_BT + 13,
+      fill: '#4f8ef7', 'font-size': '8', 'text-anchor': 'end',
+      'font-family': 'Segoe UI,sans-serif',
+    })).textContent = '← t';
+
+    /* Trace polylines: α and β for stator */
+    const traceAlpha = el('polyline', {
+      fill: 'none', stroke: cAlpha, 'stroke-width': '1.8',
+      'stroke-linecap': 'round',
+      'clip-path': `url(#cpT-${svgEl.id})`,
+    });
+    svgEl.appendChild(traceAlpha);
+
+    const traceBeta = el('polyline', {
+      fill: 'none', stroke: cBeta, 'stroke-width': '1.8',
+      'stroke-linecap': 'round',
+      'clip-path': `url(#cpT-${svgEl.id})`,
+    });
+    svgEl.appendChild(traceBeta);
+
+    /* Trace polylines for rotor (Tab C) */
+    const traceAlpha2 = el('polyline', {
+      fill: 'none', stroke: c2Alpha, 'stroke-width': '1.3',
+      'stroke-dasharray': '5 3', 'stroke-linecap': 'round',
+      'clip-path': `url(#cpT-${svgEl.id})`,
+    });
+    svgEl.appendChild(traceAlpha2);
+
+    const traceBeta2 = el('polyline', {
+      fill: 'none', stroke: c2Beta, 'stroke-width': '1.3',
+      'stroke-dasharray': '5 3', 'stroke-linecap': 'round',
+      'clip-path': `url(#cpT-${svgEl.id})`,
+    });
+    svgEl.appendChild(traceBeta2);
+
+    /* "Now" vertical cursor in trace panel */
+    const nowLine = el('line', {
+      x1: TX1, y1: PAD_TT, x2: TX1, y2: H - PAD_BT,
+      stroke: '#4f8ef7', 'stroke-width': '1.2', 'stroke-dasharray': '3 3',
+    });
+    svgEl.appendChild(nowLine);
+
+    /* Connector: horizontal dashed line from circle tip to trace panel (α level) */
+    const connectorAlpha = el('line', {
+      x1: cx, y1: cy, x2: TX1, y2: cy,
+      stroke: cAlpha, 'stroke-width': '1', 'stroke-dasharray': '3 4', opacity: '0.5',
+    });
+    svgEl.appendChild(connectorAlpha);
+
+    /* Connector: for β, a dashed line from circle tip down/up to trace panel (β level) */
+    const connectorBeta = el('line', {
+      x1: cx, y1: cy, x2: TX1, y2: cy,
+      stroke: cBeta, 'stroke-width': '1', 'stroke-dasharray': '3 4', opacity: '0.5',
+    });
+    svgEl.appendChild(connectorBeta);
+
+    /* Current-value dots at "now" in trace panel */
+    const nowDotAlpha = el('circle', { cx: TX1, cy: tcy, r: 3.5, fill: cAlpha });
+    const nowDotBeta  = el('circle', { cx: TX1, cy: tcy, r: 3.5, fill: cBeta });
+    svgEl.appendChild(nowDotAlpha);
+    svgEl.appendChild(nowDotBeta);
+
+    /* Legend: α / β labels inside trace panel */
+    const lblAlpha = el('text', {
+      x: TX0 + 4, y: PAD_TT + 14,
+      fill: cAlpha, 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      'font-weight': 'bold',
+    });
+    lblAlpha.textContent = xLbl;
+    svgEl.appendChild(lblAlpha);
+
+    const lblBeta = el('text', {
+      x: TX0 + 4, y: PAD_TT + 26,
+      fill: cBeta, 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      'font-weight': 'bold',
+    });
+    lblBeta.textContent = yLbl;
+    svgEl.appendChild(lblBeta);
+
+    /* ================================================================
+       STATE
+       ================================================================ */
+    let history = [];
+    const TRAIL_MAX = 400;
+    let phasorPts1 = [];
+    let phasorPts2 = [];
+
+    function iToY(val) {
+      return tcy - (val / maxVal) * (TH / 2);
+    }
+
+    function tToX(tSample, tNow) {
+      // tNow → TX1,  tNow-windowT → TX0
+      return TX0 + TW * ((tSample - (tNow - windowT)) / windowT);
+    }
+
+    function circleSVG(x, y) {
+      return [cx + x * circleScale, cy - y * circleScale];
+    }
+
+    function buildTrace(key, tNow) {
+      return history
+        .filter(s => s.t >= tNow - windowT - 0.1)
+        .map(s => `${tToX(s.t, tNow).toFixed(1)},${iToY(s[key]).toFixed(1)}`)
+        .join(' ');
+    }
+
+    /* ================================================================
+       UPDATE
+       ================================================================ */
+    function update(t, alpha, beta, alpha2 = null, beta2 = null) {
+      /* -- history -- */
+      const sample = { t, alpha, beta };
+      if (alpha2 !== null) { sample.alpha2 = alpha2; sample.beta2 = beta2; }
+      history.push(sample);
+      const cutoff = t - windowT - 0.5;
+      while (history.length > 0 && history[0].t < cutoff) history.shift();
+
+      /* -- phasor circle -- */
+      const [sx, sy] = circleSVG(alpha, beta);
+      setAttrs(phasorArrow, { x2: sx.toFixed(1), y2: sy.toFixed(1) });
+      setAttrs(tipDot, { cx: sx.toFixed(1), cy: sy.toFixed(1) });
+
+      phasorPts1.push([sx, sy]);
+      if (phasorPts1.length > TRAIL_MAX) phasorPts1.shift();
+      phasorTrail.setAttribute('points', phasorPts1.map(p => p.join(',')).join(' '));
+
+      /* projection lines from tip to axes */
+      // α projection: horizontal from tip → α-axis (y = cy), then dot on axis
+      setAttrs(projAlpha, { x1: sx.toFixed(1), y1: sy.toFixed(1), x2: sx.toFixed(1), y2: cy });
+      setAttrs(dotOnAlphaAxis, { cx: sx.toFixed(1), cy });
+
+      // β projection: vertical from tip → β-axis (x = cx), then dot on axis
+      setAttrs(projBeta, { x1: sx.toFixed(1), y1: sy.toFixed(1), x2: cx, y2: sy.toFixed(1) });
+      setAttrs(dotOnBetaAxis, { cx, cy: sy.toFixed(1) });
+
+      /* angle arc */
+      const angle = Math.atan2(beta, alpha);
+      const normAngle = angle < 0 ? angle + 2 * Math.PI : angle;
+      if (Math.abs(alpha) > 0.01 || Math.abs(beta) > 0.01) {
+        const large = normAngle > Math.PI ? 1 : 0;
+        const aex = cx + ARC_R * Math.cos(-normAngle);
+        const aey = cy + ARC_R * Math.sin(-normAngle);
+        angleArc.setAttribute('d',
+          `M ${cx + ARC_R} ${cy} A ${ARC_R} ${ARC_R} 0 ${large} 0 ${aex.toFixed(1)} ${aey.toFixed(1)}`);
+      }
+      const mag = Math.sqrt(alpha * alpha + beta * beta);
+      magText.textContent = `|i| = ${mag.toFixed(2)}`;
+
+      /* rotor phasor */
+      if (alpha2 !== null) {
+        const [sx2, sy2] = circleSVG(alpha2, beta2);
+        setAttrs(phasorArrow2, { x2: sx2.toFixed(1), y2: sy2.toFixed(1), display: '' });
+        phasorPts2.push([sx2, sy2]);
+        if (phasorPts2.length > TRAIL_MAX) phasorPts2.shift();
+        phasorTrail2.setAttribute('points', phasorPts2.map(p => p.join(',')).join(' '));
+      } else {
+        phasorArrow2.setAttribute('display', 'none');
+        phasorTrail2.setAttribute('points', '');
+      }
+
+      /* -- trace panel -- */
+      traceAlpha.setAttribute('points', buildTrace('alpha', t));
+      traceBeta.setAttribute('points', buildTrace('beta', t));
+
+      if (alpha2 !== null) {
+        traceAlpha2.setAttribute('points', buildTrace('alpha2', t));
+        traceBeta2.setAttribute('points', buildTrace('beta2', t));
+      } else {
+        traceAlpha2.setAttribute('points', '');
+        traceBeta2.setAttribute('points', '');
+      }
+
+      /* -- connectors: from circle tip to "now" position in trace at same y-level -- */
+      const alphaY = iToY(alpha);  // y in trace panel for current α value
+      const betaY  = iToY(beta);
+
+      // The horizontal connector bridges the gap between the two panels
+      // From: right edge of circle panel at tip-y  →  TX1 at trace-y (same physical value)
+      setAttrs(connectorAlpha, {
+        x1: CIRCLE_W, y1: sy.toFixed(1),  // right edge of circle panel at β-adjusted height
+        x2: TX1,      y2: alphaY.toFixed(1),
+      });
+      setAttrs(connectorBeta, {
+        x1: CIRCLE_W, y1: sy.toFixed(1),
+        x2: TX1,      y2: betaY.toFixed(1),
+      });
+
+      setAttrs(nowDotAlpha, { cx: TX1, cy: alphaY.toFixed(1) });
+      setAttrs(nowDotBeta,  { cx: TX1, cy: betaY.toFixed(1) });
+    }
+
+    function reset() {
+      history = [];
+      phasorPts1 = [];
+      phasorPts2 = [];
+      phasorTrail.setAttribute('points', '');
+      phasorTrail2.setAttribute('points', '');
+      traceAlpha.setAttribute('points', '');
+      traceBeta.setAttribute('points', '');
+      traceAlpha2.setAttribute('points', '');
+      traceBeta2.setAttribute('points', '');
+      setAttrs(phasorArrow, { x2: cx, y2: cy });
+      setAttrs(phasorArrow2, { x2: cx, y2: cy });
+      setAttrs(tipDot, { cx, cy });
+      angleArc.setAttribute('d', '');
+      magText.textContent = '';
+    }
+
+    return { update, reset };
+  }
+
+  /* Convenience wrappers ---------------------------------------- */
+
+  function initAlphaBetaUnrollPlot(svgEl, opts = {}) {
+    return initPhasorUnrollPlot(svgEl, {
+      xLabel: 'α', yLabel: 'β',
+      traceLabelX: 'α(t)', traceLabelY: 'β(t)',
+      ...opts,
+    });
+  }
+
+  function initDQUnrollPlot(svgEl, opts = {}) {
+    return initPhasorUnrollPlot(svgEl, {
+      xLabel: 'd', yLabel: 'q',
+      traceLabelX: 'd(t)', traceLabelY: 'q(t)',
+      ...opts,
+    });
+  }
+
+  function initXYUnrollPlot(svgEl, opts = {}) {
+    return initPhasorUnrollPlot(svgEl, {
+      xLabel: 'x', yLabel: 'y',
+      traceLabelX: 'x(t)', traceLabelY: 'y(t)',
+      ...opts,
+    });
+  }
+
+  /* ============================================================
      ABC-ZEITPLOT  (Sinuskurven im gleitenden Zeitfenster)
      ============================================================ */
 
@@ -664,6 +1160,10 @@ const Render = (() => {
      ============================================================ */
   return {
     initVectorPlot,
+    initPhasorUnrollPlot,
+    initAlphaBetaUnrollPlot,
+    initDQUnrollPlot,
+    initXYUnrollPlot,
     initAbcPlot,
     drawClarkeTrafo,
     initParkTrafo,

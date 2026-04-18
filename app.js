@@ -85,17 +85,17 @@ function initPlots() {
     document.getElementById('svg-abc-a'),
     { colors: [COLORS.ia, COLORS.ib, COLORS.ic], maxVal: 1.0, windowT: 12 }
   );
-  plotsA.ab = Render.initVectorPlot(
+  plotsA.ab = Render.initAlphaBetaUnrollPlot(
     document.getElementById('svg-ab-a'),
-    { xLabel: 'α', yLabel: 'β', color: COLORS.ab, maxVal: 1.0 }
+    { colorAlpha: COLORS.ab, colorBeta: COLORS.ic, maxVal: 1.0, windowT: 12 }
   );
-  plotsA.dq = Render.initVectorPlot(
+  plotsA.dq = Render.initDQUnrollPlot(
     document.getElementById('svg-dq-a'),
-    { xLabel: 'd', yLabel: 'q', color: COLORS.dq, maxVal: 1.0 }
+    { colorX: COLORS.dq, colorY: '#a78bfa', maxVal: 1.0, windowT: 12 }
   );
-  plotsA.xy = Render.initVectorPlot(
+  plotsA.xy = Render.initXYUnrollPlot(
     document.getElementById('svg-xy-a'),
-    { xLabel: 'x', yLabel: 'y', color: COLORS.xy, maxVal: 1.0 }
+    { colorX: COLORS.xy, colorY: '#34d399', maxVal: 1.0, windowT: 12 }
   );
 
   /* Park trafo diagram Tab A */
@@ -113,17 +113,21 @@ function initPlots() {
       maxVal: 1.0, windowT: 12,
     }
   );
-  plotsC.ab = Render.initVectorPlot(
+  plotsC.ab = Render.initAlphaBetaUnrollPlot(
     document.getElementById('svg-ab-c'),
-    { xLabel: 'α', yLabel: 'β', color: COLORS.ab, color2: COLORS.r_ab, maxVal: 1.0 }
+    {
+      colorAlpha: COLORS.ab,    colorBeta: COLORS.ic,
+      color2Alpha: COLORS.r_dq, color2Beta: COLORS.r_ab,
+      maxVal: 1.0, windowT: 12,
+    }
   );
-  plotsC.dq = Render.initVectorPlot(
+  plotsC.dq = Render.initDQUnrollPlot(
     document.getElementById('svg-dq-c'),
-    { xLabel: 'd', yLabel: 'q', color: COLORS.dq, color2: COLORS.r_dq, maxVal: 1.0 }
+    { colorX: COLORS.dq, colorY: '#a78bfa', color2X: COLORS.r_dq, color2Y: '#fbbf24', maxVal: 1.0, windowT: 12 }
   );
-  plotsC.xy = Render.initVectorPlot(
+  plotsC.xy = Render.initXYUnrollPlot(
     document.getElementById('svg-xy-c'),
-    { xLabel: 'x', yLabel: 'y', color: COLORS.xy, color2: COLORS.r_xy, maxVal: 1.0 }
+    { colorX: COLORS.xy, colorY: '#34d399', color2X: COLORS.r_xy, color2Y: '#fb7185', maxVal: 1.0, windowT: 12 }
   );
 
   plotsC.parkTrafo = Render.initParkTrafo(
@@ -170,16 +174,19 @@ function step(now) {
   plots.abc.update(t, s.stator.abc, tabC ? s.rotor.abc : null);
 
   plots.ab.update(
+    t,
     s.stator.ab.alpha, s.stator.ab.beta,
     tabC ? s.rotor.ab.alpha : null,
     tabC ? s.rotor.ab.beta  : null
   );
   plots.dq.update(
+    t,
     s.stator.dq.d, s.stator.dq.q,
     tabC ? s.rotor.dq.d : null,
     tabC ? s.rotor.dq.q : null
   );
   plots.xy.update(
+    t,
     s.stator.xy.d, s.stator.xy.q,
     tabC ? s.rotor.xy.d : null,
     tabC ? s.rotor.xy.q : null
@@ -275,16 +282,19 @@ initPlots();
 
     plots.abc.update(t0, s.stator.abc, tabC ? s.rotor.abc : null);
     plots.ab.update(
+      t0,
       s.stator.ab.alpha, s.stator.ab.beta,
       tabC ? s.rotor.ab.alpha : null,
       tabC ? s.rotor.ab.beta  : null
     );
     plots.dq.update(
+      t0,
       s.stator.dq.d, s.stator.dq.q,
       tabC ? s.rotor.dq.d : null,
       tabC ? s.rotor.dq.q : null
     );
     plots.xy.update(
+      t0,
       s.stator.xy.d, s.stator.xy.q,
       tabC ? s.rotor.xy.d : null,
       tabC ? s.rotor.xy.q : null
