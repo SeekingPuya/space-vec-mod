@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raumzeiger-Visualisierung – Induktionsmaschine</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header>
+    <div class="header-left">
+      <h1>Raumzeiger-Visualisierung</h1>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" role="tab" data-tab="a" aria-selected="true">
+          Tab A &ndash; Statorstrom
+        </button>
+        <button class="tab-btn" role="tab" data-tab="c" aria-selected="false">
+          Tab C &ndash; Stator + Rotor
+        </button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="time-label">t =</span>
+      <span id="time-display" class="time-value">0.0 s</span>
+      <button id="btn-start" class="ctrl-btn">Start</button>
+      <button id="btn-reset" class="ctrl-btn ctrl-btn--secondary">Reset</button>
+    </div>
+  </header>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main>
+
+    <!-- ===== TAB A ===== -->
+    <section id="tab-a" class="tab-panel active" role="tabpanel">
+      <div class="content-grid">
+
+        <!-- LEFT: diagrams -->
+        <div class="diagrams-col">
+
+          <div class="plot-card" id="card-abc-a">
+            <div class="plot-title">
+              <span class="plot-label">abc</span>
+              <span class="plot-subtitle">Dreiphasige Statorströme (zeitlich)</span>
+            </div>
+            <svg id="svg-abc-a" class="plot-svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#e74c3c">i<sub>a</sub></span>
+              <span class="legend-item" style="--c:#2ecc71">i<sub>b</sub></span>
+              <span class="legend-item" style="--c:#3498db">i<sub>c</sub></span>
+            </div>
+          </div>
+
+          <div class="plot-card" id="card-ab-a">
+            <div class="plot-title">
+              <span class="plot-label">αβ</span>
+              <span class="plot-subtitle">Statorfestes Koordinatensystem (Clarke)</span>
+            </div>
+            <svg id="svg-ab-a" class="plot-svg plot-svg--square" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#e67e22">i<sub>s,αβ</sub></span>
+            </div>
+          </div>
+
+          <div class="plot-card" id="card-dq-a">
+            <div class="plot-title">
+              <span class="plot-label">dq</span>
+              <span class="plot-subtitle">Flussfestes Koordinatensystem (Park)</span>
+            </div>
+            <svg id="svg-dq-a" class="plot-svg plot-svg--square" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#9b59b6">i<sub>s,dq</sub></span>
+            </div>
+          </div>
+
+          <div class="plot-card" id="card-xy-a">
+            <div class="plot-title">
+              <span class="plot-label">xy</span>
+              <span class="plot-subtitle">Rotorfestes Koordinatensystem</span>
+            </div>
+            <svg id="svg-xy-a" class="plot-svg plot-svg--square" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#1abc9c">i<sub>s,xy</sub></span>
+            </div>
+          </div>
+
+        </div><!-- end diagrams-col -->
+
+        <!-- RIGHT: equations -->
+        <div class="equations-col" id="eq-col-a">
+          <div class="eq-section">
+            <h3>Dreiphasige Ströme (abc)</h3>
+            <div class="eq-box" id="eq-abc"></div>
+            <p>Die drei Statorströme sind symmetrische Sinussignale mit Phasenversatz 120°. Gemeinsam repräsentieren sie einen rotierenden Magnetfluss.</p>
+          </div>
+
+          <div class="eq-section">
+            <h3>Clarke-Transformation (abc → αβ)</h3>
+            <div class="eq-box" id="eq-clarke"></div>
+            <p>Clarke fasst die drei Phasenströme zu einem Raumzeiger in einem <em>statorfesten</em> 2D-System zusammen. Der Zeiger rotiert mit ω<sub>s</sub>.</p>
+            <div class="trafo-diagram-wrapper">
+              <svg id="svg-clarke-trafo" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+
+          <div class="eq-section">
+            <h3>Park-Transformation (αβ → dq)</h3>
+            <div class="eq-box" id="eq-park"></div>
+            <p>Park dreht das αβ-System mit dem Flusswinkel θ<sub>e</sub> = ω<sub>s</sub>·t mit. Im eingeschwungenen Zustand steht der Statorstromzeiger <em>still</em> in dq.</p>
+            <div class="trafo-diagram-wrapper">
+              <svg id="svg-park-trafo" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+
+          <div class="eq-section">
+            <h3>Rotorfestes System (αβ → xy)</h3>
+            <div class="eq-box" id="eq-xy"></div>
+            <p>Mit dem Rotorwinkel θ<sub>r</sub> = (1−s)·ω<sub>s</sub>·t rotiert das xy-System mit dem Rotor. Der Statorstromzeiger rotiert in xy mit der Schlupffrequenz s·ω<sub>s</sub>.</p>
+          </div>
+
+          <div class="eq-section">
+            <h3>Parameter</h3>
+            <div class="param-grid">
+              <span class="param-name">f<sub>s</sub></span><span class="param-val">0.2 Hz</span>
+              <span class="param-name">ω<sub>s</sub></span><span class="param-val">≈ 1.26 rad/s</span>
+              <span class="param-name">T<sub>s</sub></span><span class="param-val">5 s</span>
+              <span class="param-name">Schlupf s</span><span class="param-val">0.1</span>
+              <span class="param-name">Î<sub>s</sub></span><span class="param-val">1.0 p.u.</span>
+            </div>
+          </div>
+        </div><!-- end equations-col -->
+
+      </div><!-- end content-grid -->
+    </section><!-- end tab-a -->
+
+    <!-- ===== TAB C ===== -->
+    <section id="tab-c" class="tab-panel" role="tabpanel">
+      <div class="content-grid">
+
+        <!-- LEFT: diagrams -->
+        <div class="diagrams-col">
+
+          <div class="plot-card" id="card-abc-c">
+            <div class="plot-title">
+              <span class="plot-label">abc</span>
+              <span class="plot-subtitle">Stator- und Rotorströme (zeitlich)</span>
+            </div>
+            <svg id="svg-abc-c" class="plot-svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#e74c3c">i<sub>sa</sub></span>
+              <span class="legend-item" style="--c:#2ecc71">i<sub>sb</sub></span>
+              <span class="legend-item" style="--c:#3498db">i<sub>sc</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#e74c3c">i<sub>ra</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#2ecc71">i<sub>rb</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#3498db">i<sub>rc</sub></span>
+            </div>
+          </div>
+
+          <div class="plot-card" id="card-ab-c">
+            <div class="plot-title">
+              <span class="plot-label">αβ</span>
+              <span class="plot-subtitle">Statorfestes Koordinatensystem</span>
+            </div>
+            <svg id="svg-ab-c" class="plot-svg plot-svg--square" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#e67e22">i<sub>s,αβ</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#8e44ad">i<sub>r,αβ</sub></span>
+            </div>
+          </div>
+
+          <div class="plot-card" id="card-dq-c">
+            <div class="plot-title">
+              <span class="plot-label">dq</span>
+              <span class="plot-subtitle">Flussfestes Koordinatensystem</span>
+            </div>
+            <svg id="svg-dq-c" class="plot-svg plot-svg--square" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#9b59b6">i<sub>s,dq</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#f39c12">i<sub>r,dq</sub></span>
+            </div>
+          </div>
+
+          <div class="plot-card" id="card-xy-c">
+            <div class="plot-title">
+              <span class="plot-label">xy</span>
+              <span class="plot-subtitle">Rotorfestes Koordinatensystem</span>
+            </div>
+            <svg id="svg-xy-c" class="plot-svg plot-svg--square" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="legend">
+              <span class="legend-item" style="--c:#1abc9c">i<sub>s,xy</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#e74c3c">i<sub>r,xy</sub></span>
+            </div>
+          </div>
+
+        </div><!-- end diagrams-col -->
+
+        <!-- RIGHT: equations -->
+        <div class="equations-col" id="eq-col-c">
+          <div class="eq-section">
+            <h3>Dreiphasige Ströme (abc)</h3>
+            <div class="eq-box" id="eq-abc-c"></div>
+            <p>Statorstrom i<sub>s</sub> (durchgezogen) und Rotorstrom i<sub>r</sub> (gestrichelt) mit Amplitude 0.8 p.u. und Phasenversatz φ<sub>r</sub> = −150°.</p>
+          </div>
+
+          <div class="eq-section">
+            <h3>Clarke-Transformation (abc → αβ)</h3>
+            <div class="eq-box" id="eq-clarke-c"></div>
+            <p>Beide Stromzeiger rotieren in αβ mit ω<sub>s</sub> – der Statorstromzeiger als Kreis, der Rotorstromzeiger versetzt.</p>
+            <div class="trafo-diagram-wrapper">
+              <svg id="svg-clarke-trafo-c" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+
+          <div class="eq-section">
+            <h3>Park-Transformation (αβ → dq)</h3>
+            <div class="eq-box" id="eq-park-c"></div>
+            <p>Im flussfesten dq-System ist der Statorstromzeiger stationär. Der Rotorstromzeiger ist ebenfalls konstant (bei stationärem Betrieb).</p>
+            <div class="trafo-diagram-wrapper">
+              <svg id="svg-park-trafo-c" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+
+          <div class="eq-section">
+            <h3>Rotorfestes System (αβ → xy)</h3>
+            <div class="eq-box" id="eq-xy-c"></div>
+            <p>Der Rotorstromzeiger steht in xy nahezu <em>still</em> (rotiert nur mit s·ω<sub>s</sub>). Der Statorstromzeiger rotiert in xy mit Schlupffrequenz.</p>
+          </div>
+
+          <div class="eq-section">
+            <h3>Parameter</h3>
+            <div class="param-grid">
+              <span class="param-name">f<sub>s</sub></span><span class="param-val">0.2 Hz</span>
+              <span class="param-name">Schlupf s</span><span class="param-val">0.1</span>
+              <span class="param-name">Î<sub>s</sub></span><span class="param-val">1.0 p.u.</span>
+              <span class="param-name">Î<sub>r</sub></span><span class="param-val">0.8 p.u.</span>
+              <span class="param-name">φ<sub>r</sub></span><span class="param-val">−150°</span>
+            </div>
+          </div>
+        </div><!-- end equations-col -->
+
+      </div><!-- end content-grid -->
+    </section><!-- end tab-c -->
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script src="physics.js"></script>
+  <script src="render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
