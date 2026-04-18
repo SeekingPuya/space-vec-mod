@@ -23,10 +23,16 @@
   --text:         #0a1628;
   --text-muted:   #5a6e85;
 
-  /* ---- Signal trace colors (unchanged – good on dark plot bg) ---- */
-  --c-ia: #e74c3c;
-  --c-ib: #2ecc71;
-  --c-ic: #3498db;
+  /* ---- Plot-/Legendenfarben (von app.js & SVG gelesen) ---- */
+  --c-ia: #f87171;
+  --c-ib: #34d399;
+  --c-ic: #60a5fa;
+  --c-ab-alpha: #f59e0b;
+  --c-ab-beta: #38bdf8;
+  --c-dq-d: #a855f7;
+  --c-dq-q: #c4b5fd;
+  --c-xy-x: #14b8a6;
+  --c-xy-y: #6ee7b7;
   --c-ab: #e67e22;
   --c-dq: #9b59b6;
   --c-xy: #1abc9c;
@@ -81,7 +87,7 @@ header {
   gap: .75rem;
   text-decoration: none;
   padding-right: 1.1rem;
-  border-right: 1px solid rgba(255,255,255,.25);
+  border-right: 2px solid rgba(255,255,255,.38);
 }
 
 .logo-link:hover .logo-ial { opacity: .85; }
@@ -135,14 +141,23 @@ header {
 .header-title-area {
   display: flex;
   flex-direction: column;
-  gap: .32rem;
+  gap: .12rem;
+  min-width: 0;
 }
 
 h1 {
-  font-size: 1.0rem;
+  font-size: 1.14rem;
   font-weight: 700;
   color: rgba(255,255,255,.95);
   letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.header-title-sub {
+  font-size: .72rem;
+  font-weight: 600;
+  color: rgba(255,255,255,.78);
+  letter-spacing: .03em;
   white-space: nowrap;
 }
 
@@ -182,6 +197,8 @@ h1 {
 .header-right {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: .55rem;
 }
 
@@ -193,7 +210,14 @@ h1 {
   font-variant-numeric: tabular-nums;
   letter-spacing: .03em;
   color: var(--unigruen);
-  min-width: 5.5ch;
+  min-width: 7.5ch;
+}
+
+#btn-start:focus-visible,
+#btn-reset:focus-visible,
+#btn-lang:focus-visible {
+  outline: 2px solid var(--unigruen);
+  outline-offset: 2px;
 }
 
 .ctrl-btn {
@@ -238,6 +262,7 @@ h1 {
   border: 1px solid rgba(255,255,255,.45);
   color: rgba(255,255,255,.85);
   padding: .25rem .55rem;
+  min-width: 3.2rem;
   border-radius: 4px;
   font-size: .78rem;
   font-weight: 700;
@@ -262,7 +287,7 @@ h1 {
 /* ============================================================
    Main content grid
    ============================================================ */
-main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
+main { flex: 1; padding: .9rem 1.2rem 1.2rem; }
 
 .content-grid {
   display: grid;
@@ -294,16 +319,40 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
 
 .plot-title {
   display: flex;
-  align-items: baseline;
-  gap: .6rem;
+  align-items: flex-start;
+  gap: .55rem;
   margin-bottom: .5rem;
+  flex-wrap: wrap;
+}
+
+.plot-series-dots {
+  display: flex;
+  gap: 5px;
+  padding-top: .28rem;
+  flex-shrink: 0;
+}
+
+.plot-series-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+}
+
+.plot-title-text {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .plot-label {
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: .98rem;
+  font-weight: 700;
   color: var(--uniblau);
-  letter-spacing: .06em;
+  letter-spacing: .015em;
+  line-height: 1.25;
 }
 
 .plot-subtitle {
@@ -343,6 +392,21 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
   font-weight: 500;
 }
 
+/* Strombezeichnung: kursives I, tiefgestellter Index (wissenschaftliche Schreibweise) */
+.legend-i {
+  font-family: Cambria, 'STIX Two Math', 'Times New Roman', Times, serif;
+}
+.legend-i i {
+  font-style: italic;
+}
+.legend-item sub,
+.plot-label sub,
+.plot-subtitle sub,
+.cfg-label sub,
+.cfg-derived sub {
+  font-size: 0.78em;
+}
+
 .legend-item::before {
   content: '';
   display: inline-block;
@@ -367,17 +431,10 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
   display: flex;
   flex-direction: column;
   gap: .7rem;
-  position: sticky;
-  top: 3.8rem;
-  max-height: calc(100vh - 4.5rem);
-  overflow-y: auto;
-  padding-right: .25rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--uniblau-40) transparent;
-}
-
-@media (max-height: 780px) {
-  .equations-col { position: static; max-height: none; overflow-y: visible; }
+  position: static;
+  max-height: none;
+  overflow-y: visible;
+  padding-right: 0;
 }
 
 .eq-section {
@@ -437,20 +494,6 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
 }
 
 /* ============================================================
-   Parameter grid
-   ============================================================ */
-.param-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: .22rem .9rem;
-  font-size: .83rem;
-  margin-top: .35rem;
-}
-
-.param-name { color: var(--text-muted); }
-.param-val  { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-/* ============================================================
    Config section (interactive sliders)
    ============================================================ */
 .config-section { border-top-color: var(--fak-ei); }
@@ -459,9 +502,42 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
 .config-grid {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: .28rem .5rem;
-  align-items: center;
+  gap: .35rem .5rem;
+  align-items: start;
   margin-top: .3rem;
+}
+
+.cfg-slider-cell {
+  display: flex;
+  flex-direction: column;
+  gap: .12rem;
+  min-width: 0;
+  padding-top: .12rem;
+}
+
+.cfg-slider-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cfg-slider-wrap--bipolar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 12px;
+  background: rgba(90, 110, 130, .55);
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cfg-range {
+  font-size: .65rem;
+  color: var(--text-muted);
+  line-height: 1.2;
 }
 
 .cfg-label {
@@ -475,7 +551,9 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
   width: 100%;
   accent-color: var(--uniblau);
   cursor: pointer;
-  height: 4px;
+  height: 6px;
+  position: relative;
+  z-index: 0;
 }
 
 .cfg-number {
@@ -517,6 +595,27 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
 .katex { font-size: 1em !important; }
 
 /* ============================================================
+   Footer
+   ============================================================ */
+.site-footer {
+  padding: .75rem 1.2rem 1.1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  text-align: center;
+}
+
+.site-footer__line {
+  font-size: .76rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.site-footer__line--muted {
+  font-size: .7rem;
+  opacity: .88;
+}
+
+/* ============================================================
    SVG axis / arrow styles (used by render.js / unused classes kept for compatibility)
    ============================================================ */
 .axis-line  { stroke: #3a4060; stroke-width: 1; }
@@ -529,6 +628,6 @@ main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
 /* ============================================================
    Scrollbar
    ============================================================ */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--uniblau-40); border-radius: 3px; }

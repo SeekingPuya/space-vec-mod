@@ -8,6 +8,42 @@ const Render = (() => {
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  /** Sichtbare Zahlen: DE → Komma, EN → Punkt (SVG-Geometrie weiter mit Punkt). */
+  function fmtLocaleNum(n, fractionDigits) {
+    const lang = document.documentElement.getAttribute('lang') || 'de';
+    if (lang === 'de') {
+      return new Intl.NumberFormat('de-DE', {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits,
+      }).format(n);
+    }
+    return n.toFixed(fractionDigits);
+  }
+
+  /** Hinweis unter dem Zeitspur-Panel (Sprache über <html lang>). */
+  function traceTimeAxisHint() {
+    const lang = document.documentElement.getAttribute('lang') || 'de';
+    return lang === 'de' ? 'Zeit \u2192' : 'Time \u2192';
+  }
+
+  /** SVG-Text: kursives I + tiefgestellter Index (ohne HTML) */
+  function appendISub(textEl, subChar, after = '') {
+    const ti = el('tspan', {
+      'font-style': 'italic',
+      'font-family': "'Segoe UI',system-ui,sans-serif",
+    });
+    ti.textContent = 'I';
+    const ts = el('tspan', { 'baseline-shift': 'sub', 'font-size': '0.72em' });
+    ts.textContent = subChar;
+    textEl.appendChild(ti);
+    textEl.appendChild(ts);
+    if (after) {
+      const ta = el('tspan');
+      ta.textContent = after;
+      textEl.appendChild(ta);
+    }
+  }
+
   /* ============================================================
      Hilfsfunktionen
      ============================================================ */
@@ -47,11 +83,14 @@ const Render = (() => {
     const cx = W / 2, cy = H / 2;
     const PAD = 30;
     const maxVal = opts.maxVal ?? 1.0;
-    const scale = (W / 2 - PAD) / maxVal;
+    /* Komponenten bis ±maxVal: Ecke liegt bei ||(x,y)|| = maxVal·√2 */
+    const scale = (W / 2 - PAD) / (maxVal * Math.SQRT2);
     const xLbl = opts.xLabel ?? 'x';
     const yLbl = opts.yLabel ?? 'y';
     const color1 = opts.color  ?? '#e67e22';
     const color2 = opts.color2 ?? '#7c3aed';
+
+    const localeTickEls = [];
 
     svgEl.innerHTML = '';
 
@@ -73,29 +112,37 @@ const Render = (() => {
       stroke: '#a8c2d8', 'stroke-width': '1',
     }));
 
-    /* Axis labels */
+    /* Axis labels (von Tick-Werten weg versetzt) */
     svgEl.appendChild(el('text', {
-      x: W - PAD + 4, y: cy + 4,
+      x: W - PAD + 2, y: cy + 16,
       fill: '#5a7090', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
       'text-anchor': 'start',
     })).textContent = xLbl;
 
     svgEl.appendChild(el('text', {
-      x: cx, y: PAD - 5,
+      x: cx + 18, y: PAD + 2,
       fill: '#5a7090', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
-      'text-anchor': 'middle',
+      'text-anchor': 'start',
     })).textContent = yLbl;
 
-    /* Axis tick values */
-    svgEl.appendChild(el('text', {
-      x: cx + scale * maxVal + 2, y: cy - 4,
-      fill: '#5a7090', 'font-size': '9', 'font-family': 'Segoe UI,sans-serif',
-    })).textContent = maxVal.toFixed(1);
+    /* Axis tick values (+max am positiven x-Ende unterhalb der Achse) */
+    const vTickH = el('text', {
+      x: cx + scale * maxVal, y: cy + 14,
+      fill: '#5a7090', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      'text-anchor': 'middle',
+    });
+    vTickH.textContent = fmtLocaleNum(maxVal, 1);
+    svgEl.appendChild(vTickH);
+    localeTickEls.push({ n: maxVal, el: vTickH });
 
-    svgEl.appendChild(el('text', {
-      x: cx + 3, y: cy - scale * maxVal - 2,
-      fill: '#5a7090', 'font-size': '9', 'font-family': 'Segoe UI,sans-serif',
-    })).textContent = maxVal.toFixed(1);
+    const vTickV = el('text', {
+      x: cx - 12, y: cy - scale * maxVal + 4,
+      fill: '#5a7090', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      'text-anchor': 'end',
+    });
+    vTickV.textContent = fmtLocaleNum(maxVal, 1);
+    svgEl.appendChild(vTickV);
+    localeTickEls.push({ n: maxVal, el: vTickV });
 
     /* ---- Trail polylines ---- */
     const TRAIL_MAX = 600; // Punkte gespeichert
@@ -219,9 +266,8 @@ const Render = (() => {
           `M ${cx + ARC_R} ${cy} A ${ARC_R} ${ARC_R} 0 ${large} 0 ${aex.toFixed(1)} ${aey.toFixed(1)}`);
       }
 
-      /* Magnitude text */
-      const mag = Math.sqrt(x1 * x1 + y1 * y1);
-      magText.textContent = `|i| = ${mag.toFixed(2)}`;
+      /* Magnitude text (bewusst leer – keine Betragsanzeige im Kreisdiagramm) */
+      magText.textContent = '';
     }
 
     function reset() {
@@ -236,7 +282,13 @@ const Render = (() => {
       magText.textContent = '';
     }
 
-    return { update, reset };
+    function refreshLocale() {
+      for (const { n, el } of localeTickEls) {
+        el.textContent = fmtLocaleNum(n, 1);
+      }
+    }
+
+    return { update, reset, refreshLocale };
   }
 
   /* ============================================================
@@ -248,8 +300,6 @@ const Render = (() => {
      opts:
        .xLabel  {string}  – horizontal axis name in circle (e.g. 'α', 'd', 'x')
        .yLabel  {string}  – vertical axis name in circle   (e.g. 'β', 'q', 'y')
-       .traceLabelX {string} – label in trace panel header for x-component
-       .traceLabelY {string} – label in trace panel header for y-component
        .colorX  {string}  – color for x/horizontal component
        .colorY  {string}  – color for y/vertical component
        .color2X {string}  – rotor x color (Tab C)
@@ -270,7 +320,7 @@ const Render = (() => {
     const cx = CIRCLE_W / 2;
     const cy = H / 2;
 
-    const PAD_TT = 22, PAD_BT = 26, PAD_LT = 14, PAD_RT = 16;
+    const PAD_TT = 26, PAD_BT = 28, PAD_LT = 14, PAD_RT = 16;
     const TW = TRACE_W - PAD_LT - PAD_RT;
     const TH = H - PAD_TT - PAD_BT;
     const tcy = PAD_TT + TH / 2;    // y center of trace area
@@ -283,11 +333,13 @@ const Render = (() => {
     const c2Beta  = opts.color2Y ?? opts.color2Beta  ?? '#ec4899';
     const xLbl    = opts.xLabel  ?? 'α';
     const yLbl    = opts.yLabel  ?? 'β';
-    const traceLblX = opts.traceLabelX ?? xLbl + '(t)';
-    const traceLblY = opts.traceLabelY ?? yLbl + '(t)';
 
     const circleR = (CIRCLE_W / 2 - PAD_CIRCLE);
-    const circleScale = circleR / maxVal;  // px per p.u. in phasor circle
+    /* |α| und |β| ≤ maxVal ⇒ ||(α,β)|| ≤ maxVal·√2 */
+    const circleScale = circleR / (maxVal * Math.SQRT2);
+
+    /** Numerische Tick-Beschriftungen (Komma/Punkt bei Sprachwechsel) */
+    const localeTickEls = [];
 
     svgEl.innerHTML = '';
 
@@ -360,28 +412,37 @@ const Render = (() => {
       stroke: '#a0b8d0', 'stroke-width': '1.2',
     }));
 
-    /* Axis labels */
+    /* Achsenbeschriftungen (nicht auf Tick-Zahlen legen) */
     svgEl.appendChild(el('text', {
-      x: CIRCLE_W - PAD_CIRCLE + 8, y: cy + 5,
+      x: CIRCLE_W - PAD_CIRCLE + 2, y: cy + 22,
       fill: cAlpha, 'font-size': '16', 'font-family': 'Segoe UI,sans-serif',
       'font-weight': 'bold',
     })).textContent = xLbl;
 
     svgEl.appendChild(el('text', {
-      x: cx + 8, y: PAD_CIRCLE - 6,
+      x: cx + 20, y: PAD_CIRCLE - 2,
       fill: cBeta, 'font-size': '16', 'font-family': 'Segoe UI,sans-serif',
       'font-weight': 'bold',
     })).textContent = yLbl;
 
-    /* Max value ticks */
-    svgEl.appendChild(el('text', {
-      x: cx + circleR + 3, y: cy - 4,
+    /* Tick-Werte +max unter bzw. links neben den Achsenenden */
+    const circleTickH = el('text', {
+      x: cx + circleR - 6, y: cy + 16,
       fill: '#5a7090', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
-    })).textContent = maxVal.toFixed(1);
-    svgEl.appendChild(el('text', {
-      x: cx + 4, y: cy - circleR - 3,
+      'text-anchor': 'end',
+    });
+    circleTickH.textContent = fmtLocaleNum(maxVal, 1);
+    svgEl.appendChild(circleTickH);
+    localeTickEls.push({ n: maxVal, el: circleTickH });
+
+    const circleTickV = el('text', {
+      x: cx - 8, y: cy - circleR + 12,
       fill: '#5a7090', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
-    })).textContent = maxVal.toFixed(1);
+      'text-anchor': 'end',
+    });
+    circleTickV.textContent = fmtLocaleNum(maxVal, 1);
+    svgEl.appendChild(circleTickV);
+    localeTickEls.push({ n: maxVal, el: circleTickV });
 
     /* Phasor trail */
     const phasorTrail = el('polyline', {
@@ -486,32 +547,30 @@ const Render = (() => {
       stroke: '#a0b8d0', 'stroke-width': '1', 'stroke-dasharray': '3 3',
     }));
 
-    /* ±1 grid lines */
+    /* ±max grid lines + Tick-Texte */
     for (const v of [-maxVal, maxVal]) {
       const gy = tcy - (v / maxVal) * (TH / 2);
       svgEl.appendChild(el('line', {
         x1: TX0, y1: gy, x2: TX1, y2: gy,
         stroke: '#d0dde8', 'stroke-width': '0.8',
       }));
-      svgEl.appendChild(el('text', {
+      const trTick = el('text', {
         x: TX0 - 4, y: gy + 4,
         fill: '#5a7090', 'font-size': '10', 'text-anchor': 'end',
         'font-family': 'Segoe UI,sans-serif',
-      })).textContent = v.toFixed(1);
+      });
+      trTick.textContent = fmtLocaleNum(v, 1);
+      svgEl.appendChild(trTick);
+      localeTickEls.push({ n: v, el: trTick });
     }
 
-    /* Trace panel axis labels */
-    svgEl.appendChild(el('text', {
-      x: TX0 + TW / 2, y: PAD_TT - 6,
-      fill: '#4a6080', 'font-size': '11', 'text-anchor': 'middle',
-      'font-family': 'Segoe UI,sans-serif', 'font-weight': '600',
-    })).textContent = `${traceLblX}  ${traceLblY}`;
-
-    svgEl.appendChild(el('text', {
-      x: TX1, y: H - PAD_BT + 16,
-      fill: '#5a7090', 'font-size': '10', 'text-anchor': 'end',
+    const traceHintEl = el('text', {
+      x: TX0 + TW / 2, y: H - 8,
+      fill: '#5a7090', 'font-size': '10', 'text-anchor': 'middle',
       'font-family': 'Segoe UI,sans-serif',
-    })).textContent = '← t';
+    });
+    traceHintEl.textContent = traceTimeAxisHint();
+    svgEl.appendChild(traceHintEl);
 
     /* Trace polylines: α and β for stator */
     const traceAlpha = el('polyline', {
@@ -570,21 +629,22 @@ const Render = (() => {
     svgEl.appendChild(nowDotAlpha);
     svgEl.appendChild(nowDotBeta);
 
-    /* Legend: α / β labels inside trace panel */
+    /* Mini-Legende rechts oben im Zeitspur-Panel (kein Überlappen mit y-Ticks) */
+    const legendX = TX0 + TW - 4;
     const lblAlpha = el('text', {
-      x: TX0 + 6, y: PAD_TT + 16,
+      x: legendX, y: PAD_TT + 16,
       fill: cAlpha, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
-      'font-weight': 'bold',
+      'font-weight': 'bold', 'text-anchor': 'end',
     });
-    lblAlpha.textContent = xLbl;
+    appendISub(lblAlpha, xLbl, '');
     svgEl.appendChild(lblAlpha);
 
     const lblBeta = el('text', {
-      x: TX0 + 6, y: PAD_TT + 32,
+      x: legendX, y: PAD_TT + 34,
       fill: cBeta, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
-      'font-weight': 'bold',
+      'font-weight': 'bold', 'text-anchor': 'end',
     });
-    lblBeta.textContent = yLbl;
+    appendISub(lblBeta, yLbl, '');
     svgEl.appendChild(lblBeta);
 
     /* ================================================================
@@ -596,7 +656,8 @@ const Render = (() => {
     let phasorPts2 = [];
 
     function iToY(val) {
-      return tcy - (val / maxVal) * (TH / 2);
+      const v = Math.max(-maxVal, Math.min(maxVal, val));
+      return tcy - (v / maxVal) * (TH / 2);
     }
 
     function tToX(tSample, tNow) {
@@ -611,7 +672,12 @@ const Render = (() => {
     function buildTrace(key, tNow) {
       return history
         .filter(s => s.t >= tNow - windowT - 0.1)
-        .map(s => `${tToX(s.t, tNow).toFixed(1)},${iToY(s[key]).toFixed(1)}`)
+        .map(s => {
+          const x = tToX(s.t, tNow);
+          let y = iToY(s[key]);
+          y = Math.min(PAD_TT + TH - 1, Math.max(PAD_TT + 1, y));
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
         .join(' ');
     }
 
@@ -654,8 +720,7 @@ const Render = (() => {
         angleArc.setAttribute('d',
           `M ${cx + ARC_R} ${cy} A ${ARC_R} ${ARC_R} 0 ${large} 0 ${aex.toFixed(1)} ${aey.toFixed(1)}`);
       }
-      const mag = Math.sqrt(alpha * alpha + beta * beta);
-      magText.textContent = `|i_s| = ${mag.toFixed(2)}`;
+      magText.textContent = '';
 
       /* rotor phasor */
       if (alpha2 !== null) {
@@ -665,8 +730,7 @@ const Render = (() => {
         if (phasorPts2.length > TRAIL_MAX) phasorPts2.shift();
         phasorTrail2.setAttribute('points', phasorPts2.map(p => p.join(',')).join(' '));
 
-        const mag2 = Math.sqrt(alpha2 * alpha2 + beta2 * beta2);
-        magText2.textContent = `|i_r| = ${mag2.toFixed(2)}`;
+        magText2.textContent = '';
       } else {
         phasorArrow2.setAttribute('display', 'none');
         phasorTrail2.setAttribute('points', '');
@@ -722,7 +786,14 @@ const Render = (() => {
       magText2.textContent = '';
     }
 
-    return { update, reset };
+    function refreshLocale() {
+      for (const { n, el } of localeTickEls) {
+        el.textContent = fmtLocaleNum(n, 1);
+      }
+      traceHintEl.textContent = traceTimeAxisHint();
+    }
+
+    return { update, reset, refreshLocale };
   }
 
   /* Convenience wrappers ---------------------------------------- */
@@ -730,7 +801,6 @@ const Render = (() => {
   function initAlphaBetaUnrollPlot(svgEl, opts = {}) {
     return initPhasorUnrollPlot(svgEl, {
       xLabel: 'α', yLabel: 'β',
-      traceLabelX: 'α(t)', traceLabelY: 'β(t)',
       ...opts,
     });
   }
@@ -738,7 +808,6 @@ const Render = (() => {
   function initDQUnrollPlot(svgEl, opts = {}) {
     return initPhasorUnrollPlot(svgEl, {
       xLabel: 'd', yLabel: 'q',
-      traceLabelX: 'd(t)', traceLabelY: 'q(t)',
       ...opts,
     });
   }
@@ -746,7 +815,6 @@ const Render = (() => {
   function initXYUnrollPlot(svgEl, opts = {}) {
     return initPhasorUnrollPlot(svgEl, {
       xLabel: 'x', yLabel: 'y',
-      traceLabelX: 'x(t)', traceLabelY: 'y(t)',
       ...opts,
     });
   }
@@ -769,7 +837,7 @@ const Render = (() => {
    */
   function initAbcPlot(svgEl, opts = {}) {
     const W = 1000, H = 180;
-    const PAD_L = 44, PAD_R = 20, PAD_T = 18, PAD_B = 26;
+    const PAD_L = 50, PAD_R = 20, PAD_T = 18, PAD_B = 26;
     const PW = W - PAD_L - PAD_R;
     const PH = H - PAD_T - PAD_B;
     const cy = PAD_T + PH / 2;
@@ -786,18 +854,22 @@ const Render = (() => {
       x1: PAD_L, y1: cy, x2: W - PAD_R, y2: cy,
       stroke: '#a0b8d0', 'stroke-width': '1', 'stroke-dasharray': '3 3',
     }));
-    /* ±1 grid */
+    /* ±max grid + y-Tick-Texte (für Sprachwechsel aktualisierbar) */
+    const localeTickEls = [];
     for (const v of [-maxVal, maxVal]) {
       const gy = cy - (v / maxVal) * (PH / 2);
       svgEl.appendChild(el('line', {
         x1: PAD_L, y1: gy, x2: W - PAD_R, y2: gy,
         stroke: '#d0dde8', 'stroke-width': '0.8',
       }));
-      svgEl.appendChild(el('text', {
+      const yTick = el('text', {
         x: PAD_L - 6, y: gy + 4,
         fill: '#5a7090', 'font-size': '11', 'text-anchor': 'end',
         'font-family': 'Segoe UI,sans-serif',
-      })).textContent = v.toFixed(1);
+      });
+      yTick.textContent = fmtLocaleNum(v, 1);
+      svgEl.appendChild(yTick);
+      localeTickEls.push({ n: v, el: yTick });
     }
 
     /* Axes */
@@ -810,18 +882,25 @@ const Render = (() => {
       stroke: '#a0b8d0', 'stroke-width': '1.2',
     }));
 
-    /* Axis labels – placed OUTSIDE chart area to avoid tick overlap */
-    svgEl.appendChild(el('text', {
-      x: 6, y: PAD_T - 4,
+    /* Y-Achse: Beschriftung links, gedreht — kollidiert nicht mit y-Ticks */
+    const yAxisCap = el('text', {
+      x: 12, y: cy,
       fill: '#4a6080', 'font-size': '12', 'font-family': 'Segoe UI,sans-serif',
-      'text-anchor': 'start', 'font-weight': '600',
-    })).textContent = 'i (p.u.)';
+      'text-anchor': 'middle', 'font-weight': '600',
+      transform: `rotate(-90 12 ${cy})`,
+    });
+    const yItalic = el('tspan', {
+      'font-style': 'italic',
+      'font-family': "'Segoe UI',system-ui,sans-serif",
+    });
+    yItalic.textContent = 'I';
+    const yUnit = el('tspan');
+    yUnit.textContent = ' (p.u.)';
+    yAxisCap.appendChild(yItalic);
+    yAxisCap.appendChild(yUnit);
+    svgEl.appendChild(yAxisCap);
 
-    svgEl.appendChild(el('text', {
-      x: W - 4, y: H - 4,
-      fill: '#4a6080', 'font-size': '12', 'font-family': 'Segoe UI,sans-serif',
-      'text-anchor': 'end', 'font-weight': '600',
-    })).textContent = 't (s)';
+    /* Zeit: nur vertikale „jetzt“-Linie — Zahlenwerte stehen im Header */
 
     /* ---- History buffer (ring buffer approach) ---- */
     const SAMPLE_RATE = 60; // Samples per second (approximate)
@@ -876,21 +955,6 @@ const Render = (() => {
     });
     svgEl.appendChild(nowLine);
 
-    /* ---- Time axis labels (dynamic) ---- */
-    const tLabelNow = el('text', {
-      x: PAD_L + PW, y: H - PAD_B + 14,
-      fill: '#00509B', 'font-size': '11', 'text-anchor': 'middle',
-      'font-family': 'Segoe UI,sans-serif', 'font-weight': '600',
-    });
-    svgEl.appendChild(tLabelNow);
-
-    const tLabelStart = el('text', {
-      x: PAD_L, y: H - PAD_B + 14,
-      fill: '#5a7090', 'font-size': '11', 'text-anchor': 'start',
-      'font-family': 'Segoe UI,sans-serif',
-    });
-    svgEl.appendChild(tLabelStart);
-
     /* ---- Helper ---- */
     function tToX(tSample, tNow) {
       // Map time to x: tNow is at right edge (PAD_L+PW), tNow-windowT at PAD_L
@@ -936,18 +1000,20 @@ const Render = (() => {
 
       const xNow = PAD_L + PW;
       setAttrs(nowLine, { x1: xNow, x2: xNow });
-      tLabelNow.textContent   = t.toFixed(1) + 's';
-      tLabelStart.textContent = (t - windowT).toFixed(1) + 's';
     }
 
     function reset() {
       history = [];
       for (const pl of [...polylines, ...polylines2]) pl.setAttribute('points', '');
-      tLabelNow.textContent   = '0.0s';
-      tLabelStart.textContent = '';
     }
 
-    return { update, reset };
+    function refreshLocale() {
+      for (const { n, el } of localeTickEls) {
+        el.textContent = fmtLocaleNum(n, 1);
+      }
+    }
+
+    return { update, reset, refreshLocale };
   }
 
   /* ============================================================
@@ -964,8 +1030,17 @@ const Render = (() => {
     svgEl.innerHTML = '';
     const cx = 110, cy = 110, r = 80;
 
+    const cssVar = (name, fb) => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fb;
+    };
+
     const phaseAngles = [0, -120, 120]; // a, b, c in Grad
-    const phaseColors = ['#e74c3c', '#2ecc71', '#3498db'];
+    const phaseColors = [
+      cssVar('--c-ia', '#f87171'),
+      cssVar('--c-ib', '#34d399'),
+      cssVar('--c-ic', '#60a5fa'),
+    ];
     const phaseNames  = ['a', 'b', 'c'];
 
     // Phase axes
@@ -978,15 +1053,18 @@ const Render = (() => {
         x1: cx, y1: cy, x2: ex, y2: ey,
         stroke: phaseColors[i], 'stroke-width': '1.5', opacity: '0.7',
       }));
-      // Arrow head dot
       svgEl.appendChild(el('circle', {
         cx: ex, cy: ey, r: 3, fill: phaseColors[i],
       }));
-      // Label
-      const lx = cx + (r + 12) * Math.cos(ang);
-      const ly = cy - (r + 12) * Math.sin(ang);
+      let lx = cx + (r + 14) * Math.cos(ang);
+      let ly = cy - (r + 14) * Math.sin(ang) + 4;
+      /* „a“ liegt auf der α-Achse: nach oben versetzen, Kollision mit α vermeiden */
+      if (i === 0) {
+        lx = cx + r * 0.42;
+        ly = cy - 18;
+      }
       svgEl.appendChild(el('text', {
-        x: lx, y: ly + 4,
+        x: lx, y: ly,
         fill: phaseColors[i], 'font-size': '12', 'font-family': 'Segoe UI,sans-serif',
         'text-anchor': 'middle', 'font-weight': 'bold',
       })).textContent = phaseNames[i];
@@ -999,9 +1077,10 @@ const Render = (() => {
       stroke: '#e67e22', 'stroke-width': '2',
     }));
     svgEl.appendChild(el('text', {
-      x: cx + r + 16, y: cy + 4,
+      x: cx + r - 8, y: cy + 16,
       fill: '#e67e22', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
-    })).textContent = 'α';
+      'text-anchor': 'middle',
+    })).textContent = '\u03b1';
 
     // β-axis (90°) – perpendicular
     svgEl.appendChild(el('line', {
@@ -1010,19 +1089,12 @@ const Render = (() => {
       stroke: '#e67e22', 'stroke-width': '2',
     }));
     svgEl.appendChild(el('text', {
-      x: cx + 5, y: cy - r - 4,
+      x: cx - 18, y: cy - r + 6,
       fill: '#e67e22', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
-    })).textContent = 'β';
+      'text-anchor': 'middle',
+    })).textContent = '\u03b2';
 
-    // Center dot
     svgEl.appendChild(el('circle', { cx, cy, r: 3, fill: '#5a7090' }));
-
-    // Title
-    svgEl.appendChild(el('text', {
-      x: cx, y: 12,
-      fill: '#5a7090', 'font-size': '9', 'text-anchor': 'middle',
-      'font-family': 'Segoe UI,sans-serif',
-    })).textContent = 'Clarke: abc → αβ';
   }
 
   /* ============================================================
@@ -1040,24 +1112,28 @@ const Render = (() => {
     svgEl.innerHTML = '';
     const cx = 110, cy = 110, r = 82;
 
-    // αβ-Achsen (statisch)
+    // αβ-Achsen (statisch) — Beschriftungen separat, damit sie nicht mit „d“/„q“ kollidieren
     const abLines = [
-      { dx: 1, dy: 0, color: '#e67e22', lbl: 'α', lx: cx + r + 14, ly: cy + 4 },
-      { dx: 0, dy: -1, color: '#e67e22', lbl: 'β', lx: cx + 5,      ly: cy - r - 4 },
+      { dx: 1, dy: 0, color: '#e67e22' },
+      { dx: 0, dy: -1, color: '#e67e22' },
     ];
-
-    for (const { dx, dy, color, lbl, lx, ly } of abLines) {
+    for (const { dx, dy, color } of abLines) {
       svgEl.appendChild(el('line', {
         x1: cx - dx * r * 0.2, y1: cy - dy * r * 0.2,
         x2: cx + dx * r,       y2: cy + dy * r,
         stroke: color, 'stroke-width': '1.5', opacity: '0.5',
       }));
-      svgEl.appendChild(el('text', {
-        x: lx, y: ly,
-        fill: color, 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
-        opacity: '0.7',
-      })).textContent = lbl;
     }
+    svgEl.appendChild(el('text', {
+      x: cx + r - 6, y: cy + 18,
+      fill: '#e67e22', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
+      opacity: '0.85',
+    })).textContent = '\u03b1';
+    svgEl.appendChild(el('text', {
+      x: cx - 20, y: cy - r + 10,
+      fill: '#e67e22', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
+      opacity: '0.85',
+    })).textContent = '\u03b2';
 
     // dq-Achsen (dynamisch, drehen mit θ)
     const dqAxisD = el('line', {
@@ -1120,13 +1196,6 @@ const Render = (() => {
     // Center dot
     svgEl.appendChild(el('circle', { cx, cy, r: 3, fill: '#5a7090' }));
 
-    // Title
-    svgEl.appendChild(el('text', {
-      x: cx, y: 12,
-      fill: '#5a7090', 'font-size': '9', 'text-anchor': 'middle',
-      'font-family': 'Segoe UI,sans-serif',
-    })).textContent = 'Park: αβ → dq (θe = ωs·t)';
-
     function update(theta_e, alpha, beta) {
       const c = Math.cos(theta_e);
       const s = Math.sin(theta_e);
@@ -1140,27 +1209,42 @@ const Render = (() => {
       setAttrs(dqAxisD, { x1: cx, y1: cy, x2: dex, y2: dey });
       setAttrs(dqAxisQ, { x1: cx, y1: cy, x2: qex, y2: qey });
 
-      const dLbl = { x: cx + (r + 6) * c - 4,        y: cy - (r + 6) * s + 4 };
-      const qLbl = { x: cx + (r + 6) * (-s) - 4,     y: cy - (r + 6) * c + 4 };
+      const dLbl = { x: cx + (r + 12) * c - 2, y: cy - (r + 12) * s + 4 };
+      const qLbl = { x: cx + (r + 12) * (-s) - 2, y: cy - (r + 12) * c + 4 };
       setAttrs(dqLblD, { x: dLbl.x, y: dLbl.y });
       setAttrs(dqLblQ, { x: qLbl.x, y: qLbl.y });
 
       // Arc from 0 to θ_e
       const arcR = 22;
-      if (Math.abs(theta_e % (2 * Math.PI)) > 0.01) {
-        const arcNorm = theta_e % (2 * Math.PI);
-        const ae = arcNorm < 0 ? arcNorm + 2 * Math.PI : arcNorm;
+      const arcNorm = theta_e % (2 * Math.PI);
+      const ae = arcNorm < 0 ? arcNorm + 2 * Math.PI : arcNorm;
+      if (ae > 0.02 && ae < 2 * Math.PI - 0.02) {
         const large = ae > Math.PI ? 1 : 0;
         const aex = cx + arcR * Math.cos(-ae);
         const aey = cy + arcR * Math.sin(-ae);
         arcPath.setAttribute('d',
           `M ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 ${large} 0 ${aex.toFixed(1)} ${aey.toFixed(1)}`);
+        if (ae > 0.15 && ae < 2 * Math.PI - 0.15) {
+          const mid = ae / 2;
+          const tr = arcR + 12;
+          setAttrs(thetaLbl, {
+            x: cx + tr * Math.cos(-mid),
+            y: cy + tr * Math.sin(-mid),
+            display: '',
+          });
+        } else {
+          thetaLbl.setAttribute('display', 'none');
+        }
+      } else {
+        arcPath.setAttribute('d', '');
+        thetaLbl.setAttribute('display', 'none');
       }
 
-      // Current vector in αβ
-      const scale = (r - 8) / 1.0;
+      // Current vector in αβ (Skalierung wie Hauptdiagramm: |α|,|β| ≤ 1,5 p.u.)
+      const maxC = 1.5;
+      const scale = (r - 8) / (maxC * Math.SQRT2);
       const vex = cx + alpha * scale;
-      const vey = cy - beta  * scale;
+      const vey = cy - beta * scale;
       setAttrs(vecArrow, { x2: vex.toFixed(1), y2: vey.toFixed(1) });
     }
 
@@ -1168,7 +1252,24 @@ const Render = (() => {
       update(0, 0, 0);
     }
 
-    return { update, reset };
+    function refreshLocale() { /* keine lokalisierten Zahlen */ }
+
+    return { update, reset, refreshLocale };
+  }
+
+  /**
+   * Aktualisiert alle statischen Zahlenbeschriftungen in den Plots (Komma/Punkt),
+   * ohne Historie oder Animation zurückzusetzen.
+   * @param {Record<string, { refreshLocale?: () => void }>} handles z. B. plotsA
+   */
+  function refreshAllPlotLocales(handles) {
+    if (!handles) return;
+    for (const key of ['abc', 'ab', 'dq', 'xy']) {
+      const h = handles[key];
+      if (h && typeof h.refreshLocale === 'function') h.refreshLocale();
+    }
+    const park = handles.parkTrafo;
+    if (park && typeof park.refreshLocale === 'function') park.refreshLocale();
   }
 
   /* ============================================================
@@ -1183,6 +1284,7 @@ const Render = (() => {
     initAbcPlot,
     drawClarkeTrafo,
     initParkTrafo,
+    refreshAllPlotLocales,
   };
 
 })();
