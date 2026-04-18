@@ -51,7 +51,7 @@ const Render = (() => {
     const xLbl = opts.xLabel ?? 'x';
     const yLbl = opts.yLabel ?? 'y';
     const color1 = opts.color  ?? '#e67e22';
-    const color2 = opts.color2 ?? '#8e44ad';
+    const color2 = opts.color2 ?? '#7c3aed';
 
     svgEl.innerHTML = '';
 
@@ -59,42 +59,42 @@ const Render = (() => {
     for (const r of [0.33, 0.67, 1.0]) {
       svgEl.appendChild(el('circle', {
         cx, cy, r: r * scale * maxVal,
-        fill: 'none', stroke: '#252940', 'stroke-width': '0.8',
+        fill: 'none', stroke: '#dce8f5', 'stroke-width': '0.8',
       }));
     }
 
     /* Axes */
     svgEl.appendChild(el('line', {
       x1: PAD, y1: cy, x2: W - PAD, y2: cy,
-      stroke: '#3a4060', 'stroke-width': '1',
+      stroke: '#a8c2d8', 'stroke-width': '1',
     }));
     svgEl.appendChild(el('line', {
       x1: cx, y1: PAD, x2: cx, y2: H - PAD,
-      stroke: '#3a4060', 'stroke-width': '1',
+      stroke: '#a8c2d8', 'stroke-width': '1',
     }));
 
     /* Axis labels */
     svgEl.appendChild(el('text', {
       x: W - PAD + 4, y: cy + 4,
-      fill: '#8892b0', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
+      fill: '#5a7090', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
       'text-anchor': 'start',
     })).textContent = xLbl;
 
     svgEl.appendChild(el('text', {
       x: cx, y: PAD - 5,
-      fill: '#8892b0', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
+      fill: '#5a7090', 'font-size': '11', 'font-family': 'Segoe UI,sans-serif',
       'text-anchor': 'middle',
     })).textContent = yLbl;
 
     /* Axis tick values */
     svgEl.appendChild(el('text', {
       x: cx + scale * maxVal + 2, y: cy - 4,
-      fill: '#505878', 'font-size': '9', 'font-family': 'Segoe UI,sans-serif',
+      fill: '#5a7090', 'font-size': '9', 'font-family': 'Segoe UI,sans-serif',
     })).textContent = maxVal.toFixed(1);
 
     svgEl.appendChild(el('text', {
       x: cx + 3, y: cy - scale * maxVal - 2,
-      fill: '#505878', 'font-size': '9', 'font-family': 'Segoe UI,sans-serif',
+      fill: '#5a7090', 'font-size': '9', 'font-family': 'Segoe UI,sans-serif',
     })).textContent = maxVal.toFixed(1);
 
     /* ---- Trail polylines ---- */
@@ -156,14 +156,14 @@ const Render = (() => {
     /* ---- Angle arc (small, at center) ---- */
     const ARC_R = 18;
     const angleArc = el('path', {
-      fill: 'none', stroke: '#f1c40f', 'stroke-width': '1.2', opacity: '0.7',
+      fill: 'none', stroke: '#c07900', 'stroke-width': '1.2', opacity: '0.7',
     });
     svgEl.appendChild(angleArc);
 
     /* ---- Magnitude text ---- */
     const magText = el('text', {
       x: W - PAD - 2, y: PAD + 12,
-      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'end',
+      fill: '#5a7090', 'font-size': '9', 'text-anchor': 'end',
       'font-family': 'Segoe UI,sans-serif',
     });
     svgEl.appendChild(magText);
@@ -260,27 +260,27 @@ const Render = (() => {
      ============================================================ */
 
   function initPhasorUnrollPlot(svgEl, opts = {}) {
-    const W = 600, H = 300;
+    const W = 1000, H = 300;
 
     /* ---- Layout ---- */
-    const CIRCLE_W = 280;            // width of left phasor panel
+    const CIRCLE_W = 300;            // width of left phasor panel (square)
     const TRACE_X0 = CIRCLE_W + 4;  // x start of right trace panel
-    const TRACE_W  = W - TRACE_X0;  // width of right trace panel
-    const PAD_CIRCLE = 26;
+    const TRACE_W  = W - TRACE_X0;  // width of right trace panel = 696
+    const PAD_CIRCLE = 30;
     const cx = CIRCLE_W / 2;
     const cy = H / 2;
 
-    const PAD_TT = 18, PAD_BT = 22, PAD_LT = 10, PAD_RT = 8;
+    const PAD_TT = 22, PAD_BT = 26, PAD_LT = 14, PAD_RT = 16;
     const TW = TRACE_W - PAD_LT - PAD_RT;
     const TH = H - PAD_TT - PAD_BT;
     const tcy = PAD_TT + TH / 2;    // y center of trace area
 
     const maxVal  = opts.maxVal  ?? 1.0;
     const windowT = opts.windowT ?? 10;
-    const cAlpha  = opts.colorX  ?? opts.colorAlpha  ?? '#e67e22';
-    const cBeta   = opts.colorY  ?? opts.colorBeta   ?? '#3498db';
-    const c2Alpha = opts.color2X ?? opts.color2Alpha ?? '#f39c12';
-    const c2Beta  = opts.color2Y ?? opts.color2Beta  ?? '#8e44ad';
+    const cAlpha  = opts.colorX  ?? opts.colorAlpha  ?? '#f59e0b';
+    const cBeta   = opts.colorY  ?? opts.colorBeta   ?? '#38bdf8';
+    const c2Alpha = opts.color2X ?? opts.color2Alpha ?? '#22d3ee';
+    const c2Beta  = opts.color2Y ?? opts.color2Beta  ?? '#ec4899';
     const xLbl    = opts.xLabel  ?? 'α';
     const yLbl    = opts.yLabel  ?? 'β';
     const traceLblX = opts.traceLabelX ?? xLbl + '(t)';
@@ -328,7 +328,7 @@ const Render = (() => {
        ================================================================ */
     svgEl.appendChild(el('line', {
       x1: CIRCLE_W + 1, y1: 0, x2: CIRCLE_W + 1, y2: H,
-      stroke: '#2e3350', 'stroke-width': '1',
+      stroke: '#c8d8ec', 'stroke-width': '1.2',
     }));
 
     /* ================================================================
@@ -338,48 +338,49 @@ const Render = (() => {
     /* Background */
     svgEl.appendChild(el('rect', {
       x: 0, y: 0, width: CIRCLE_W, height: H,
-      fill: '#1a1d27', rx: '0',
+      fill: '#f4f8fd', rx: '0',
     }));
 
-    /* Grid circles */
+    /* Grid circles – brighter for dark-mode readability */
     for (const r of [0.33, 0.67, 1.0]) {
       svgEl.appendChild(el('circle', {
         cx, cy, r: r * circleR,
-        fill: 'none', stroke: '#252940', 'stroke-width': r === 1.0 ? '1' : '0.7',
+        fill: 'none', stroke: '#d0dde8', 'stroke-width': r === 1.0 ? '1.2' : '0.8',
+        'stroke-dasharray': r === 1.0 ? '' : '2 4',
       }));
     }
 
     /* Axes in circle */
     svgEl.appendChild(el('line', {
-      x1: PAD_CIRCLE, y1: cy, x2: CIRCLE_W - PAD_CIRCLE, y2: cy,
-      stroke: '#3a4060', 'stroke-width': '1',
+      x1: PAD_CIRCLE - 4, y1: cy, x2: CIRCLE_W - PAD_CIRCLE + 4, y2: cy,
+      stroke: '#a0b8d0', 'stroke-width': '1.2',
     }));
     svgEl.appendChild(el('line', {
-      x1: cx, y1: PAD_CIRCLE, x2: cx, y2: H - PAD_CIRCLE,
-      stroke: '#3a4060', 'stroke-width': '1',
+      x1: cx, y1: PAD_CIRCLE - 4, x2: cx, y2: H - PAD_CIRCLE + 4,
+      stroke: '#a0b8d0', 'stroke-width': '1.2',
     }));
 
     /* Axis labels */
     svgEl.appendChild(el('text', {
-      x: CIRCLE_W - PAD_CIRCLE + 4, y: cy + 4,
-      fill: cAlpha, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
+      x: CIRCLE_W - PAD_CIRCLE + 8, y: cy + 5,
+      fill: cAlpha, 'font-size': '16', 'font-family': 'Segoe UI,sans-serif',
       'font-weight': 'bold',
     })).textContent = xLbl;
 
     svgEl.appendChild(el('text', {
-      x: cx + 5, y: PAD_CIRCLE - 4,
-      fill: cBeta, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
+      x: cx + 8, y: PAD_CIRCLE - 6,
+      fill: cBeta, 'font-size': '16', 'font-family': 'Segoe UI,sans-serif',
       'font-weight': 'bold',
     })).textContent = yLbl;
 
     /* Max value ticks */
     svgEl.appendChild(el('text', {
-      x: cx + circleR + 2, y: cy - 3,
-      fill: '#505878', 'font-size': '8', 'font-family': 'Segoe UI,sans-serif',
+      x: cx + circleR + 3, y: cy - 4,
+      fill: '#5a7090', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
     })).textContent = maxVal.toFixed(1);
     svgEl.appendChild(el('text', {
-      x: cx + 3, y: cy - circleR - 3,
-      fill: '#505878', 'font-size': '8', 'font-family': 'Segoe UI,sans-serif',
+      x: cx + 4, y: cy - circleR - 3,
+      fill: '#5a7090', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
     })).textContent = maxVal.toFixed(1);
 
     /* Phasor trail */
@@ -413,10 +414,11 @@ const Render = (() => {
     svgEl.appendChild(dotOnAlphaAxis);
     svgEl.appendChild(dotOnBetaAxis);
 
-    /* Phasor vector arrow */
+    /* Phasor vector arrow – stator stream uses primary axis color */
     const phasorArrow = el('line', {
       x1: cx, y1: cy, x2: cx, y2: cy,
-      stroke: '#e2e8f0', 'stroke-width': '2.5',
+      stroke: '#1e3a5f', 'stroke-width': '3',
+      'stroke-linecap': 'round',
       'marker-end': `url(#mA1-${svgEl.id})`,
     });
     svgEl.appendChild(phasorArrow);
@@ -430,31 +432,40 @@ const Render = (() => {
     svgEl.appendChild(phasorArrow2);
 
     /* Tip dot */
-    const tipDot = el('circle', { cx, cy, r: 3.5, fill: '#e2e8f0' });
+    const tipDot = el('circle', { cx, cy, r: 3.5, fill: '#1e3a5f' });
     svgEl.appendChild(tipDot);
 
     /* Angle arc */
-    const ARC_R = 20;
+    const ARC_R = 26;
     const angleArc = el('path', {
-      fill: 'none', stroke: '#f1c40f', 'stroke-width': '1.2', opacity: '0.75',
+      fill: 'none', stroke: '#c07900', 'stroke-width': '1.5', opacity: '0.8',
     });
     svgEl.appendChild(angleArc);
 
     /* Angle label */
     const angleLbl = el('text', {
-      x: cx + ARC_R + 8, y: cy - 6,
-      fill: '#f1c40f', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      x: cx + ARC_R + 6, y: cy - 8,
+      fill: '#c07900', 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
+      'font-weight': '600',
     });
     angleLbl.textContent = 'θ';
     svgEl.appendChild(angleLbl);
 
-    /* Magnitude text */
+    /* Magnitude text – top-left of circle panel */
     const magText = el('text', {
-      x: CIRCLE_W - 4, y: 12,
-      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'end',
-      'font-family': 'Segoe UI,sans-serif',
+      x: 8, y: 16,
+      fill: cAlpha, 'font-size': '12', 'text-anchor': 'start',
+      'font-family': 'Segoe UI,sans-serif', 'font-weight': '700',
     });
     svgEl.appendChild(magText);
+
+    /* Rotor magnitude text – shown only when 2nd phasor present */
+    const magText2 = el('text', {
+      x: 8, y: 32,
+      fill: c2Alpha, 'font-size': '12', 'text-anchor': 'start',
+      'font-family': 'Segoe UI,sans-serif', 'font-weight': '700',
+    });
+    svgEl.appendChild(magText2);
 
     /* ================================================================
        TRACE PANEL (right panel)
@@ -463,7 +474,7 @@ const Render = (() => {
     /* Background */
     svgEl.appendChild(el('rect', {
       x: TRACE_X0, y: 0, width: TRACE_W, height: H,
-      fill: '#1a1d27',
+      fill: '#f4f8fd',
     }));
 
     const TX0 = TRACE_X0 + PAD_LT;  // left edge of drawable trace area
@@ -472,7 +483,7 @@ const Render = (() => {
     /* Zero line */
     svgEl.appendChild(el('line', {
       x1: TX0, y1: tcy, x2: TX1, y2: tcy,
-      stroke: '#3a4060', 'stroke-width': '0.8', 'stroke-dasharray': '3 3',
+      stroke: '#a0b8d0', 'stroke-width': '1', 'stroke-dasharray': '3 3',
     }));
 
     /* ±1 grid lines */
@@ -480,54 +491,54 @@ const Render = (() => {
       const gy = tcy - (v / maxVal) * (TH / 2);
       svgEl.appendChild(el('line', {
         x1: TX0, y1: gy, x2: TX1, y2: gy,
-        stroke: '#252940', 'stroke-width': '0.6',
+        stroke: '#d0dde8', 'stroke-width': '0.8',
       }));
       svgEl.appendChild(el('text', {
-        x: TX0 - 2, y: gy + 3,
-        fill: '#505878', 'font-size': '8', 'text-anchor': 'end',
+        x: TX0 - 4, y: gy + 4,
+        fill: '#5a7090', 'font-size': '10', 'text-anchor': 'end',
         'font-family': 'Segoe UI,sans-serif',
       })).textContent = v.toFixed(1);
     }
 
     /* Trace panel axis labels */
     svgEl.appendChild(el('text', {
-      x: TX0 + TW / 2, y: PAD_TT - 4,
-      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'middle',
-      'font-family': 'Segoe UI,sans-serif',
+      x: TX0 + TW / 2, y: PAD_TT - 6,
+      fill: '#4a6080', 'font-size': '11', 'text-anchor': 'middle',
+      'font-family': 'Segoe UI,sans-serif', 'font-weight': '600',
     })).textContent = `${traceLblX}  ${traceLblY}`;
 
     svgEl.appendChild(el('text', {
-      x: TX1, y: H - PAD_BT + 13,
-      fill: '#4f8ef7', 'font-size': '8', 'text-anchor': 'end',
+      x: TX1, y: H - PAD_BT + 16,
+      fill: '#5a7090', 'font-size': '10', 'text-anchor': 'end',
       'font-family': 'Segoe UI,sans-serif',
     })).textContent = '← t';
 
     /* Trace polylines: α and β for stator */
     const traceAlpha = el('polyline', {
-      fill: 'none', stroke: cAlpha, 'stroke-width': '1.8',
-      'stroke-linecap': 'round',
+      fill: 'none', stroke: cAlpha, 'stroke-width': '2.2',
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
       'clip-path': `url(#cpT-${svgEl.id})`,
     });
     svgEl.appendChild(traceAlpha);
 
     const traceBeta = el('polyline', {
-      fill: 'none', stroke: cBeta, 'stroke-width': '1.8',
-      'stroke-linecap': 'round',
+      fill: 'none', stroke: cBeta, 'stroke-width': '2.2',
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
       'clip-path': `url(#cpT-${svgEl.id})`,
     });
     svgEl.appendChild(traceBeta);
 
     /* Trace polylines for rotor (Tab C) */
     const traceAlpha2 = el('polyline', {
-      fill: 'none', stroke: c2Alpha, 'stroke-width': '1.3',
-      'stroke-dasharray': '5 3', 'stroke-linecap': 'round',
+      fill: 'none', stroke: c2Alpha, 'stroke-width': '1.7',
+      'stroke-dasharray': '6 3', 'stroke-linecap': 'round',
       'clip-path': `url(#cpT-${svgEl.id})`,
     });
     svgEl.appendChild(traceAlpha2);
 
     const traceBeta2 = el('polyline', {
-      fill: 'none', stroke: c2Beta, 'stroke-width': '1.3',
-      'stroke-dasharray': '5 3', 'stroke-linecap': 'round',
+      fill: 'none', stroke: c2Beta, 'stroke-width': '1.7',
+      'stroke-dasharray': '6 3', 'stroke-linecap': 'round',
       'clip-path': `url(#cpT-${svgEl.id})`,
     });
     svgEl.appendChild(traceBeta2);
@@ -535,7 +546,7 @@ const Render = (() => {
     /* "Now" vertical cursor in trace panel */
     const nowLine = el('line', {
       x1: TX1, y1: PAD_TT, x2: TX1, y2: H - PAD_BT,
-      stroke: '#4f8ef7', 'stroke-width': '1.2', 'stroke-dasharray': '3 3',
+      stroke: '#00509B', 'stroke-width': '1.2', 'stroke-dasharray': '3 3',
     });
     svgEl.appendChild(nowLine);
 
@@ -561,16 +572,16 @@ const Render = (() => {
 
     /* Legend: α / β labels inside trace panel */
     const lblAlpha = el('text', {
-      x: TX0 + 4, y: PAD_TT + 14,
-      fill: cAlpha, 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      x: TX0 + 6, y: PAD_TT + 16,
+      fill: cAlpha, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
       'font-weight': 'bold',
     });
     lblAlpha.textContent = xLbl;
     svgEl.appendChild(lblAlpha);
 
     const lblBeta = el('text', {
-      x: TX0 + 4, y: PAD_TT + 26,
-      fill: cBeta, 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      x: TX0 + 6, y: PAD_TT + 32,
+      fill: cBeta, 'font-size': '13', 'font-family': 'Segoe UI,sans-serif',
       'font-weight': 'bold',
     });
     lblBeta.textContent = yLbl;
@@ -644,7 +655,7 @@ const Render = (() => {
           `M ${cx + ARC_R} ${cy} A ${ARC_R} ${ARC_R} 0 ${large} 0 ${aex.toFixed(1)} ${aey.toFixed(1)}`);
       }
       const mag = Math.sqrt(alpha * alpha + beta * beta);
-      magText.textContent = `|i| = ${mag.toFixed(2)}`;
+      magText.textContent = `|i_s| = ${mag.toFixed(2)}`;
 
       /* rotor phasor */
       if (alpha2 !== null) {
@@ -653,9 +664,13 @@ const Render = (() => {
         phasorPts2.push([sx2, sy2]);
         if (phasorPts2.length > TRAIL_MAX) phasorPts2.shift();
         phasorTrail2.setAttribute('points', phasorPts2.map(p => p.join(',')).join(' '));
+
+        const mag2 = Math.sqrt(alpha2 * alpha2 + beta2 * beta2);
+        magText2.textContent = `|i_r| = ${mag2.toFixed(2)}`;
       } else {
         phasorArrow2.setAttribute('display', 'none');
         phasorTrail2.setAttribute('points', '');
+        magText2.textContent = '';
       }
 
       /* -- trace panel -- */
@@ -704,6 +719,7 @@ const Render = (() => {
       setAttrs(tipDot, { cx, cy });
       angleArc.setAttribute('d', '');
       magText.textContent = '';
+      magText2.textContent = '';
     }
 
     return { update, reset };
@@ -752,60 +768,59 @@ const Render = (() => {
    * @returns {object} handle mit update() und reset()
    */
   function initAbcPlot(svgEl, opts = {}) {
-    const W = 600, H = 160;
-    const PAD_L = 36, PAD_R = 10, PAD_T = 14, PAD_B = 22;
+    const W = 1000, H = 180;
+    const PAD_L = 44, PAD_R = 20, PAD_T = 18, PAD_B = 26;
     const PW = W - PAD_L - PAD_R;
     const PH = H - PAD_T - PAD_B;
     const cy = PAD_T + PH / 2;
 
     const maxVal  = opts.maxVal  ?? 1.0;
     const windowT = opts.windowT ?? 10;
-    const colors  = opts.colors  ?? ['#e74c3c', '#2ecc71', '#3498db'];
+    const colors  = opts.colors  ?? ['#f87171', '#34d399', '#00509B'];
     const colors2 = opts.colors2 ?? null;
 
     svgEl.innerHTML = '';
 
-    /* Grid */
-    // Zero line
+    /* Zero line */
     svgEl.appendChild(el('line', {
       x1: PAD_L, y1: cy, x2: W - PAD_R, y2: cy,
-      stroke: '#3a4060', 'stroke-width': '0.8', 'stroke-dasharray': '3 3',
+      stroke: '#a0b8d0', 'stroke-width': '1', 'stroke-dasharray': '3 3',
     }));
-    // +1 / -1
+    /* ±1 grid */
     for (const v of [-maxVal, maxVal]) {
       const gy = cy - (v / maxVal) * (PH / 2);
       svgEl.appendChild(el('line', {
         x1: PAD_L, y1: gy, x2: W - PAD_R, y2: gy,
-        stroke: '#252940', 'stroke-width': '0.6',
+        stroke: '#d0dde8', 'stroke-width': '0.8',
       }));
       svgEl.appendChild(el('text', {
-        x: PAD_L - 4, y: gy + 3,
-        fill: '#505878', 'font-size': '9', 'text-anchor': 'end',
+        x: PAD_L - 6, y: gy + 4,
+        fill: '#5a7090', 'font-size': '11', 'text-anchor': 'end',
         'font-family': 'Segoe UI,sans-serif',
       })).textContent = v.toFixed(1);
     }
 
-    // Axes
+    /* Axes */
     svgEl.appendChild(el('line', {
       x1: PAD_L, y1: PAD_T, x2: PAD_L, y2: H - PAD_B,
-      stroke: '#3a4060', 'stroke-width': '1',
+      stroke: '#a0b8d0', 'stroke-width': '1.2',
     }));
     svgEl.appendChild(el('line', {
       x1: PAD_L, y1: H - PAD_B, x2: W - PAD_R, y2: H - PAD_B,
-      stroke: '#3a4060', 'stroke-width': '1',
+      stroke: '#a0b8d0', 'stroke-width': '1.2',
     }));
 
-    // Labels
+    /* Axis labels – placed OUTSIDE chart area to avoid tick overlap */
     svgEl.appendChild(el('text', {
-      x: PAD_L - 2, y: PAD_T - 3,
-      fill: '#8892b0', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
-      'text-anchor': 'middle',
+      x: 6, y: PAD_T - 4,
+      fill: '#4a6080', 'font-size': '12', 'font-family': 'Segoe UI,sans-serif',
+      'text-anchor': 'start', 'font-weight': '600',
     })).textContent = 'i (p.u.)';
 
     svgEl.appendChild(el('text', {
-      x: W - PAD_R, y: H - PAD_B + 13,
-      fill: '#8892b0', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
-      'text-anchor': 'end',
+      x: W - 4, y: H - 4,
+      fill: '#4a6080', 'font-size': '12', 'font-family': 'Segoe UI,sans-serif',
+      'text-anchor': 'end', 'font-weight': '600',
     })).textContent = 't (s)';
 
     /* ---- History buffer (ring buffer approach) ---- */
@@ -821,7 +836,8 @@ const Render = (() => {
     for (let i = 0; i < 3; i++) {
       const pl = el('polyline', {
         fill: 'none', stroke: colors[i],
-        'stroke-width': '1.8', 'stroke-linecap': 'round',
+        'stroke-width': '2.3', 'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
         'clip-path': `url(#clip-${svgEl.id})`,
       });
       svgEl.appendChild(pl);
@@ -833,7 +849,7 @@ const Render = (() => {
       for (let i = 0; i < 3; i++) {
         const pl = el('polyline', {
           fill: 'none', stroke: colors2[i],
-          'stroke-width': '1.4', 'stroke-dasharray': '5 3',
+          'stroke-width': '1.7', 'stroke-dasharray': '6 3',
           'stroke-linecap': 'round',
           'clip-path': `url(#clip-${svgEl.id})`,
         });
@@ -856,21 +872,21 @@ const Render = (() => {
     const nowLine = el('line', {
       x1: PAD_L + PW, y1: PAD_T,
       x2: PAD_L + PW, y2: H - PAD_B,
-      stroke: '#4f8ef7', 'stroke-width': '1.5', 'stroke-dasharray': '4 3',
+      stroke: '#00509B', 'stroke-width': '1.5', 'stroke-dasharray': '4 3',
     });
     svgEl.appendChild(nowLine);
 
     /* ---- Time axis labels (dynamic) ---- */
     const tLabelNow = el('text', {
-      x: PAD_L + PW, y: H - PAD_B + 13,
-      fill: '#4f8ef7', 'font-size': '9', 'text-anchor': 'middle',
-      'font-family': 'Segoe UI,sans-serif',
+      x: PAD_L + PW, y: H - PAD_B + 14,
+      fill: '#00509B', 'font-size': '11', 'text-anchor': 'middle',
+      'font-family': 'Segoe UI,sans-serif', 'font-weight': '600',
     });
     svgEl.appendChild(tLabelNow);
 
     const tLabelStart = el('text', {
-      x: PAD_L, y: H - PAD_B + 13,
-      fill: '#505878', 'font-size': '9', 'text-anchor': 'middle',
+      x: PAD_L, y: H - PAD_B + 14,
+      fill: '#5a7090', 'font-size': '11', 'text-anchor': 'start',
       'font-family': 'Segoe UI,sans-serif',
     });
     svgEl.appendChild(tLabelStart);
@@ -999,12 +1015,12 @@ const Render = (() => {
     })).textContent = 'β';
 
     // Center dot
-    svgEl.appendChild(el('circle', { cx, cy, r: 3, fill: '#8892b0' }));
+    svgEl.appendChild(el('circle', { cx, cy, r: 3, fill: '#5a7090' }));
 
     // Title
     svgEl.appendChild(el('text', {
       x: cx, y: 12,
-      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'middle',
+      fill: '#5a7090', 'font-size': '9', 'text-anchor': 'middle',
       'font-family': 'Segoe UI,sans-serif',
     })).textContent = 'Clarke: abc → αβ';
   }
@@ -1072,13 +1088,13 @@ const Render = (() => {
 
     // Arc showing θ
     const arcPath = el('path', {
-      fill: 'none', stroke: '#f1c40f', 'stroke-width': '1.2', opacity: '0.7',
+      fill: 'none', stroke: '#c07900', 'stroke-width': '1.2', opacity: '0.7',
     });
     svgEl.appendChild(arcPath);
 
     const thetaLbl = el('text', {
       x: cx + 28, y: cy - 10,
-      fill: '#f1c40f', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
+      fill: '#c07900', 'font-size': '10', 'font-family': 'Segoe UI,sans-serif',
     });
     thetaLbl.textContent = 'θ';
     svgEl.appendChild(thetaLbl);
@@ -1102,12 +1118,12 @@ const Render = (() => {
     svgEl.appendChild(vecArrow);
 
     // Center dot
-    svgEl.appendChild(el('circle', { cx, cy, r: 3, fill: '#8892b0' }));
+    svgEl.appendChild(el('circle', { cx, cy, r: 3, fill: '#5a7090' }));
 
     // Title
     svgEl.appendChild(el('text', {
       x: cx, y: 12,
-      fill: '#8892b0', 'font-size': '9', 'text-anchor': 'middle',
+      fill: '#5a7090', 'font-size': '9', 'text-anchor': 'middle',
       'font-family': 'Segoe UI,sans-serif',
     })).textContent = 'Park: αβ → dq (θe = ωs·t)';
 

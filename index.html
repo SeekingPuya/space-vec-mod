@@ -12,21 +12,40 @@
   <!-- ========== HEADER ========== -->
   <header>
     <div class="header-left">
-      <h1>Raumzeiger-Visualisierung</h1>
-      <nav class="tabs" role="tablist">
-        <button class="tab-btn active" role="tab" data-tab="a" aria-selected="true">
-          Tab A &ndash; Statorstrom
-        </button>
-        <button class="tab-btn" role="tab" data-tab="c" aria-selected="false">
-          Tab C &ndash; Stator + Rotor
-        </button>
-      </nav>
-    </div>
+
+      <!-- IAL Logo -->
+      <a href="https://www.ial.uni-hannover.de" target="_blank" rel="noopener" class="logo-link" title="Institut für Antriebssysteme und Leistungselektronik">
+        <div class="logo-wordmark">
+          <span class="logo-ial">IAL</span>
+          <div class="logo-green-bar"></div>
+        </div>
+        <div class="logo-details">
+          <span class="logo-name" data-i18n="logo-name">Institut für Antriebssysteme und Leistungselektronik</span>
+          <span class="logo-uni">Leibniz Universität Hannover</span>
+        </div>
+      </a>
+
+      <!-- App title + Tabs -->
+      <div class="header-title-area">
+        <h1 data-i18n="app-title">Raumzeiger-Visualisierung</h1>
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" role="tab" data-tab="a" aria-selected="true" data-i18n="tab-a">
+            Tab A &ndash; Statorstrom
+          </button>
+          <button class="tab-btn" role="tab" data-tab="c" aria-selected="false" data-i18n="tab-c">
+            Tab C &ndash; Stator + Rotor
+          </button>
+        </nav>
+      </div>
+
+    </div><!-- end header-left -->
+
     <div class="header-right">
       <span class="time-label">t =</span>
       <span id="time-display" class="time-value">0.0 s</span>
       <button id="btn-start" class="ctrl-btn">Start</button>
-      <button id="btn-reset" class="ctrl-btn ctrl-btn--secondary">Reset</button>
+      <button id="btn-reset" class="ctrl-btn ctrl-btn--secondary" data-i18n="btn-reset">Reset</button>
+      <button id="btn-lang" class="lang-btn" title="Switch language / Sprache wechseln">EN</button>
     </div>
   </header>
 
@@ -43,49 +62,49 @@
           <div class="plot-card" id="card-abc-a">
             <div class="plot-title">
               <span class="plot-label">abc</span>
-              <span class="plot-subtitle">Dreiphasige Statorströme (zeitlich)</span>
+              <span class="plot-subtitle" data-i18n="subtitle-abc-a">Dreiphasige Statorströme (zeitlich)</span>
             </div>
-            <svg id="svg-abc-a" class="plot-svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-abc-a" class="plot-svg plot-svg--abc" viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#e74c3c">i<sub>a</sub></span>
-              <span class="legend-item" style="--c:#2ecc71">i<sub>b</sub></span>
-              <span class="legend-item" style="--c:#3498db">i<sub>c</sub></span>
+              <span class="legend-item" style="--c:#f87171">i<sub>a</sub></span>
+              <span class="legend-item" style="--c:#34d399">i<sub>b</sub></span>
+              <span class="legend-item" style="--c:#60a5fa">i<sub>c</sub></span>
             </div>
           </div>
 
           <div class="plot-card" id="card-ab-a">
             <div class="plot-title">
               <span class="plot-label">αβ</span>
-              <span class="plot-subtitle">Statorfestes Koordinatensystem (Clarke)</span>
+              <span class="plot-subtitle" data-i18n="subtitle-ab-a">Statorfestes Koordinatensystem (Clarke)</span>
             </div>
-            <svg id="svg-ab-a" class="plot-svg plot-svg--unroll" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-ab-a" class="plot-svg plot-svg--unroll" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#e67e22">i<sub>α</sub></span>
-              <span class="legend-item" style="--c:#3498db">i<sub>β</sub></span>
+              <span class="legend-item" style="--c:#f59e0b">i<sub>α</sub></span>
+              <span class="legend-item" style="--c:#38bdf8">i<sub>β</sub></span>
             </div>
           </div>
 
           <div class="plot-card" id="card-dq-a">
             <div class="plot-title">
               <span class="plot-label">dq</span>
-              <span class="plot-subtitle">Flussfestes Koordinatensystem (Park)</span>
+              <span class="plot-subtitle" data-i18n="subtitle-dq-a">Flussfestes Koordinatensystem (Park)</span>
             </div>
-            <svg id="svg-dq-a" class="plot-svg plot-svg--unroll" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-dq-a" class="plot-svg plot-svg--unroll" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#9b59b6">i<sub>d</sub></span>
-              <span class="legend-item" style="--c:#a78bfa">i<sub>q</sub></span>
+              <span class="legend-item" style="--c:#a855f7">i<sub>d</sub></span>
+              <span class="legend-item" style="--c:#c4b5fd">i<sub>q</sub></span>
             </div>
           </div>
 
           <div class="plot-card" id="card-xy-a">
             <div class="plot-title">
               <span class="plot-label">xy</span>
-              <span class="plot-subtitle">Rotorfestes Koordinatensystem</span>
+              <span class="plot-subtitle" data-i18n="subtitle-xy-a">Rotorfestes Koordinatensystem</span>
             </div>
-            <svg id="svg-xy-a" class="plot-svg plot-svg--unroll" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-xy-a" class="plot-svg plot-svg--unroll" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#1abc9c">i<sub>x</sub></span>
-              <span class="legend-item" style="--c:#34d399">i<sub>y</sub></span>
+              <span class="legend-item" style="--c:#14b8a6">i<sub>x</sub></span>
+              <span class="legend-item" style="--c:#6ee7b7">i<sub>y</sub></span>
             </div>
           </div>
 
@@ -94,43 +113,59 @@
         <!-- RIGHT: equations -->
         <div class="equations-col" id="eq-col-a">
           <div class="eq-section">
-            <h3>Dreiphasige Ströme (abc)</h3>
+            <h3 data-i18n="eq-h-abc">Dreiphasige Ströme (abc)</h3>
             <div class="eq-box" id="eq-abc"></div>
-            <p>Die drei Statorströme sind symmetrische Sinussignale mit Phasenversatz 120°. Gemeinsam repräsentieren sie einen rotierenden Magnetfluss.</p>
+            <p data-i18n="eq-p-abc-a">Die drei Statorströme sind symmetrische Sinussignale mit Phasenversatz 120°. Gemeinsam repräsentieren sie einen rotierenden Magnetfluss.</p>
           </div>
 
           <div class="eq-section">
-            <h3>Clarke-Transformation (abc → αβ)</h3>
+            <h3 data-i18n="eq-h-clarke">Clarke-Transformation (abc → αβ)</h3>
             <div class="eq-box" id="eq-clarke"></div>
-            <p>Clarke fasst die drei Phasenströme zu einem Raumzeiger in einem <em>statorfesten</em> 2D-System zusammen. Der Zeiger rotiert mit ω<sub>s</sub>.</p>
+            <p data-i18n="eq-p-clarke-a">Clarke fasst die drei Phasenströme zu einem Raumzeiger in einem <em>statorfesten</em> 2D-System zusammen. Der Zeiger rotiert mit ω<sub>s</sub>.</p>
             <div class="trafo-diagram-wrapper">
               <svg id="svg-clarke-trafo" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
           </div>
 
           <div class="eq-section">
-            <h3>Park-Transformation (αβ → dq)</h3>
+            <h3 data-i18n="eq-h-park">Park-Transformation (αβ → dq)</h3>
             <div class="eq-box" id="eq-park"></div>
-            <p>Park dreht das αβ-System mit dem Flusswinkel θ<sub>e</sub> = ω<sub>s</sub>·t mit. Im eingeschwungenen Zustand steht der Statorstromzeiger <em>still</em> in dq.</p>
+            <p data-i18n="eq-p-park-a">Park dreht das αβ-System mit dem Flusswinkel θ<sub>e</sub> = ω<sub>s</sub>·t mit. Im eingeschwungenen Zustand steht der Statorstromzeiger <em>still</em> in dq.</p>
             <div class="trafo-diagram-wrapper">
               <svg id="svg-park-trafo" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
           </div>
 
           <div class="eq-section">
-            <h3>Rotorfestes System (αβ → xy)</h3>
+            <h3 data-i18n="eq-h-xy">Rotorfestes System (αβ → xy)</h3>
             <div class="eq-box" id="eq-xy"></div>
-            <p>Mit dem Rotorwinkel θ<sub>r</sub> = (1−s)·ω<sub>s</sub>·t rotiert das xy-System mit dem Rotor. Der Statorstromzeiger rotiert in xy mit der Schlupffrequenz s·ω<sub>s</sub>.</p>
+            <p data-i18n="eq-p-xy-a">Mit dem Rotorwinkel θ<sub>r</sub> = (1−s)·ω<sub>s</sub>·t rotiert das xy-System mit dem Rotor. Der Statorstromzeiger rotiert in xy mit der Schlupffrequenz s·ω<sub>s</sub>.</p>
           </div>
 
           <div class="eq-section">
-            <h3>Parameter</h3>
+            <h3 data-i18n="eq-h-params">Parameter</h3>
             <div class="param-grid">
               <span class="param-name">f<sub>s</sub></span><span class="param-val">0.2 Hz</span>
               <span class="param-name">ω<sub>s</sub></span><span class="param-val">≈ 1.26 rad/s</span>
               <span class="param-name">T<sub>s</sub></span><span class="param-val">5 s</span>
-              <span class="param-name">Schlupf s</span><span class="param-val">0.1</span>
+              <span class="param-name" data-i18n="param-slip">Schlupf s</span><span class="param-val">0.1</span>
               <span class="param-name">Î<sub>s</sub></span><span class="param-val">1.0 p.u.</span>
+            </div>
+          </div>
+
+          <div class="eq-section config-section">
+            <h3 data-i18n="eq-h-config">Konfiguration</h3>
+            <div class="config-grid">
+              <label class="cfg-label" data-i18n="cfg-label-id">d-Strom i<sub>d</sub></label>
+              <input type="range"  id="cfg-id-a"     class="cfg-slider" min="-1.5" max="1.5" step="0.01" value="1.0">
+              <input type="number" id="cfg-id-a-num" class="cfg-number" min="-1.5" max="1.5" step="0.01" value="1.00">
+              <label class="cfg-label" data-i18n="cfg-label-iq">q-Strom i<sub>q</sub></label>
+              <input type="range"  id="cfg-iq-a"     class="cfg-slider" min="-1.5" max="1.5" step="0.01" value="0.0">
+              <input type="number" id="cfg-iq-a-num" class="cfg-number" min="-1.5" max="1.5" step="0.01" value="0.00">
+            </div>
+            <div class="cfg-derived">
+              |i<sub>s</sub>| = <span id="cfg-mag-s-a" class="cfg-derived-val">1.000</span> p.u. &nbsp;
+              φ<sub>s</sub> = <span id="cfg-phi-s-a" class="cfg-derived-val">0.0°</span>
             </div>
           </div>
         </div><!-- end equations-col -->
@@ -148,58 +183,58 @@
           <div class="plot-card" id="card-abc-c">
             <div class="plot-title">
               <span class="plot-label">abc</span>
-              <span class="plot-subtitle">Stator- und Rotorströme (zeitlich)</span>
+              <span class="plot-subtitle" data-i18n="subtitle-abc-c">Stator- und Rotorströme (zeitlich)</span>
             </div>
-            <svg id="svg-abc-c" class="plot-svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-abc-c" class="plot-svg plot-svg--abc" viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#e74c3c">i<sub>sa</sub></span>
-              <span class="legend-item" style="--c:#2ecc71">i<sub>sb</sub></span>
-              <span class="legend-item" style="--c:#3498db">i<sub>sc</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#e74c3c">i<sub>ra</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#2ecc71">i<sub>rb</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#3498db">i<sub>rc</sub></span>
+              <span class="legend-item" style="--c:#f87171">i<sub>sa</sub></span>
+              <span class="legend-item" style="--c:#34d399">i<sub>sb</sub></span>
+              <span class="legend-item" style="--c:#60a5fa">i<sub>sc</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#fca5a5">i<sub>ra</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#86efac">i<sub>rb</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#93c5fd">i<sub>rc</sub></span>
             </div>
           </div>
 
           <div class="plot-card" id="card-ab-c">
             <div class="plot-title">
               <span class="plot-label">αβ</span>
-              <span class="plot-subtitle">Statorfestes Koordinatensystem</span>
+              <span class="plot-subtitle" data-i18n="subtitle-ab-c">Statorfestes Koordinatensystem</span>
             </div>
-            <svg id="svg-ab-c" class="plot-svg plot-svg--unroll" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-ab-c" class="plot-svg plot-svg--unroll" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#e67e22">i<sub>s,α</sub></span>
-              <span class="legend-item" style="--c:#3498db">i<sub>s,β</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#f39c12">i<sub>r,α</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#8e44ad">i<sub>r,β</sub></span>
+              <span class="legend-item" style="--c:#f59e0b">i<sub>s,α</sub></span>
+              <span class="legend-item" style="--c:#38bdf8">i<sub>s,β</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#22d3ee">i<sub>r,α</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#ec4899">i<sub>r,β</sub></span>
             </div>
           </div>
 
           <div class="plot-card" id="card-dq-c">
             <div class="plot-title">
               <span class="plot-label">dq</span>
-              <span class="plot-subtitle">Flussfestes Koordinatensystem</span>
+              <span class="plot-subtitle" data-i18n="subtitle-dq-c">Flussfestes Koordinatensystem</span>
             </div>
-            <svg id="svg-dq-c" class="plot-svg plot-svg--unroll" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-dq-c" class="plot-svg plot-svg--unroll" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#9b59b6">i<sub>s,d</sub></span>
-              <span class="legend-item" style="--c:#a78bfa">i<sub>s,q</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#f39c12">i<sub>r,d</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#fbbf24">i<sub>r,q</sub></span>
+              <span class="legend-item" style="--c:#a855f7">i<sub>s,d</sub></span>
+              <span class="legend-item" style="--c:#c4b5fd">i<sub>s,q</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#facc15">i<sub>r,d</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#fb923c">i<sub>r,q</sub></span>
             </div>
           </div>
 
           <div class="plot-card" id="card-xy-c">
             <div class="plot-title">
               <span class="plot-label">xy</span>
-              <span class="plot-subtitle">Rotorfestes Koordinatensystem</span>
+              <span class="plot-subtitle" data-i18n="subtitle-xy-c">Rotorfestes Koordinatensystem</span>
             </div>
-            <svg id="svg-xy-c" class="plot-svg plot-svg--unroll" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="svg-xy-c" class="plot-svg plot-svg--unroll" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg>
             <div class="legend">
-              <span class="legend-item" style="--c:#1abc9c">i<sub>s,x</sub></span>
-              <span class="legend-item" style="--c:#34d399">i<sub>s,y</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#e74c3c">i<sub>r,x</sub></span>
-              <span class="legend-item legend-item--dashed" style="--c:#fb7185">i<sub>r,y</sub></span>
+              <span class="legend-item" style="--c:#14b8a6">i<sub>s,x</sub></span>
+              <span class="legend-item" style="--c:#6ee7b7">i<sub>s,y</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#f43f5e">i<sub>r,x</sub></span>
+              <span class="legend-item legend-item--dashed" style="--c:#e879f9">i<sub>r,y</sub></span>
             </div>
           </div>
 
@@ -208,43 +243,69 @@
         <!-- RIGHT: equations -->
         <div class="equations-col" id="eq-col-c">
           <div class="eq-section">
-            <h3>Dreiphasige Ströme (abc)</h3>
+            <h3 data-i18n="eq-h-abc">Dreiphasige Ströme (abc)</h3>
             <div class="eq-box" id="eq-abc-c"></div>
-            <p>Statorstrom i<sub>s</sub> (durchgezogen) und Rotorstrom i<sub>r</sub> (gestrichelt) mit Amplitude 0.8 p.u. und Phasenversatz φ<sub>r</sub> = −150°.</p>
+            <p data-i18n="eq-p-abc-c">Statorstrom i<sub>s</sub> (durchgezogen) und Rotorstrom i<sub>r</sub> (gestrichelt) mit Amplitude 0.8 p.u. und Phasenversatz φ<sub>r</sub> = −150°.</p>
           </div>
 
           <div class="eq-section">
-            <h3>Clarke-Transformation (abc → αβ)</h3>
+            <h3 data-i18n="eq-h-clarke">Clarke-Transformation (abc → αβ)</h3>
             <div class="eq-box" id="eq-clarke-c"></div>
-            <p>Beide Stromzeiger rotieren in αβ mit ω<sub>s</sub> – der Statorstromzeiger als Kreis, der Rotorstromzeiger versetzt.</p>
+            <p data-i18n="eq-p-clarke-c">Beide Stromzeiger rotieren in αβ mit ω<sub>s</sub> – der Statorstromzeiger als Kreis, der Rotorstromzeiger versetzt.</p>
             <div class="trafo-diagram-wrapper">
               <svg id="svg-clarke-trafo-c" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
           </div>
 
           <div class="eq-section">
-            <h3>Park-Transformation (αβ → dq)</h3>
+            <h3 data-i18n="eq-h-park">Park-Transformation (αβ → dq)</h3>
             <div class="eq-box" id="eq-park-c"></div>
-            <p>Im flussfesten dq-System ist der Statorstromzeiger stationär. Der Rotorstromzeiger ist ebenfalls konstant (bei stationärem Betrieb).</p>
+            <p data-i18n="eq-p-park-c">Im flussfesten dq-System ist der Statorstromzeiger stationär. Der Rotorstromzeiger ist ebenfalls konstant (bei stationärem Betrieb).</p>
             <div class="trafo-diagram-wrapper">
               <svg id="svg-park-trafo-c" class="trafo-svg" viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
           </div>
 
           <div class="eq-section">
-            <h3>Rotorfestes System (αβ → xy)</h3>
+            <h3 data-i18n="eq-h-xy">Rotorfestes System (αβ → xy)</h3>
             <div class="eq-box" id="eq-xy-c"></div>
-            <p>Der Rotorstromzeiger steht in xy nahezu <em>still</em> (rotiert nur mit s·ω<sub>s</sub>). Der Statorstromzeiger rotiert in xy mit Schlupffrequenz.</p>
+            <p data-i18n="eq-p-xy-c">Der Rotorstromzeiger steht in xy nahezu <em>still</em> (rotiert nur mit s·ω<sub>s</sub>). Der Statorstromzeiger rotiert in xy mit Schlupffrequenz.</p>
           </div>
 
           <div class="eq-section">
-            <h3>Parameter</h3>
+            <h3 data-i18n="eq-h-params">Parameter</h3>
             <div class="param-grid">
               <span class="param-name">f<sub>s</sub></span><span class="param-val">0.2 Hz</span>
-              <span class="param-name">Schlupf s</span><span class="param-val">0.1</span>
+              <span class="param-name" data-i18n="param-slip">Schlupf s</span><span class="param-val">0.1</span>
               <span class="param-name">Î<sub>s</sub></span><span class="param-val">1.0 p.u.</span>
               <span class="param-name">Î<sub>r</sub></span><span class="param-val">0.8 p.u.</span>
               <span class="param-name">φ<sub>r</sub></span><span class="param-val">−150°</span>
+            </div>
+          </div>
+
+          <div class="eq-section config-section">
+            <h3 data-i18n="eq-h-config">Konfiguration</h3>
+            <div class="config-grid">
+              <label class="cfg-label" data-i18n="cfg-label-id">d-Strom i<sub>d</sub></label>
+              <input type="range"  id="cfg-id-c"     class="cfg-slider" min="-1.5" max="1.5" step="0.01" value="1.0">
+              <input type="number" id="cfg-id-c-num" class="cfg-number" min="-1.5" max="1.5" step="0.01" value="1.00">
+              <label class="cfg-label" data-i18n="cfg-label-iq">q-Strom i<sub>q</sub></label>
+              <input type="range"  id="cfg-iq-c"     class="cfg-slider" min="-1.5" max="1.5" step="0.01" value="0.0">
+              <input type="number" id="cfg-iq-c-num" class="cfg-number" min="-1.5" max="1.5" step="0.01" value="0.00">
+              <label class="cfg-label" data-i18n="cfg-label-ird">d-Rotorstrom i<sub>r,d</sub></label>
+              <input type="range"  id="cfg-ird-c"     class="cfg-slider" min="-1.5" max="1.5" step="0.01" value="-0.6928">
+              <input type="number" id="cfg-ird-c-num" class="cfg-number" min="-1.5" max="1.5" step="0.01" value="-0.69">
+              <label class="cfg-label" data-i18n="cfg-label-irq">q-Rotorstrom i<sub>r,q</sub></label>
+              <input type="range"  id="cfg-irq-c"     class="cfg-slider" min="-1.5" max="1.5" step="0.01" value="-0.4">
+              <input type="number" id="cfg-irq-c-num" class="cfg-number" min="-1.5" max="1.5" step="0.01" value="-0.40">
+            </div>
+            <div class="cfg-derived">
+              |i<sub>s</sub>| = <span id="cfg-mag-s-c" class="cfg-derived-val">1.000</span> p.u. &nbsp;
+              φ<sub>s</sub> = <span id="cfg-phi-s-c" class="cfg-derived-val">0.0°</span>
+            </div>
+            <div class="cfg-derived">
+              |i<sub>r</sub>| = <span id="cfg-mag-r-c" class="cfg-derived-val">0.800</span> p.u. &nbsp;
+              φ<sub>r</sub> = <span id="cfg-phi-r-c" class="cfg-derived-val">−150.0°</span>
             </div>
           </div>
         </div><!-- end equations-col -->

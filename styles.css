@@ -4,17 +4,26 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:        #0f1117;
-  --surface:   #1a1d27;
-  --surface2:  #22263a;
-  --border:    #2e3350;
-  --accent:    #4f8ef7;
-  --accent2:   #a78bfa;
-  --text:      #e2e8f0;
-  --text-muted:#8892b0;
-  --radius:    10px;
-  --shadow:    0 2px 12px rgba(0,0,0,.45);
+  /* ---- LUH Corporate Colors ---- */
+  --uniblau:      #00509B;   /* Uniblau – primary */
+  --uniblau-dark: #003d78;   /* darker shade for hover */
+  --uniblau-40:   #99B9D8;   /* 40% Uniblau – light tint */
+  --unigruen:     #C8D317;   /* Unigrün – green accent */
+  --fak-ei:       #55BDCB;   /* Fakultät Elektrotechnik & Informatik */
 
+  /* ---- Layout ---- */
+  --bg:           #edf2f8;   /* light blue-gray body */
+  --surface:      #ffffff;   /* white cards */
+  --surface2:     #f0f5fb;   /* soft blue-white for eq boxes */
+  --plot-bg:      #f4f8fd;   /* light bg inside SVG plot panels */
+  --border:       #c5d5e9;
+  --header-bg:    var(--uniblau);
+
+  /* ---- Typography ---- */
+  --text:         #0a1628;
+  --text-muted:   #5a6e85;
+
+  /* ---- Signal trace colors (unchanged – good on dark plot bg) ---- */
   --c-ia: #e74c3c;
   --c-ib: #2ecc71;
   --c-ic: #3498db;
@@ -22,6 +31,9 @@
   --c-dq: #9b59b6;
   --c-xy: #1abc9c;
   --c-rr: #f39c12;
+
+  --radius: 8px;
+  --shadow: 0 2px 10px rgba(0, 80, 155, .10);
 }
 
 html { font-size: 15px; }
@@ -43,63 +55,125 @@ header {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .6rem 1.2rem;
-  padding: .7rem 1.4rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  gap: .5rem 1.2rem;
+  padding: .55rem 1.4rem;
+  background: var(--header-bg);
+  border-bottom: 3px solid var(--unigruen);
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: var(--shadow);
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
+  gap: 1.2rem;
   flex-wrap: wrap;
 }
 
-h1 {
-  font-size: 1.15rem;
-  font-weight: 700;
+/* ============================================================
+   Logo
+   ============================================================ */
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  text-decoration: none;
+  padding-right: 1.1rem;
+  border-right: 1px solid rgba(255,255,255,.25);
+}
+
+.logo-link:hover .logo-ial { opacity: .85; }
+
+.logo-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.logo-ial {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: .1em;
+  line-height: 1;
+  transition: opacity .15s;
+}
+
+.logo-green-bar {
+  height: 3px;
+  width: 100%;
+  background: var(--unigruen);
+  border-radius: 2px;
+}
+
+.logo-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.logo-name {
+  font-size: .67rem;
+  font-weight: 600;
+  color: rgba(255,255,255,.92);
+  line-height: 1.3;
+  max-width: 200px;
+}
+
+.logo-uni {
+  font-size: .59rem;
+  color: var(--unigruen);
   letter-spacing: .02em;
-  white-space: nowrap;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 /* ============================================================
-   Tabs
+   Title area & Tabs
    ============================================================ */
+.header-title-area {
+  display: flex;
+  flex-direction: column;
+  gap: .32rem;
+}
+
+h1 {
+  font-size: 1.0rem;
+  font-weight: 700;
+  color: rgba(255,255,255,.95);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
 .tabs {
   display: flex;
   gap: .3rem;
 }
 
 .tab-btn {
-  padding: .35rem .9rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+  padding: .28rem .85rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,.35);
   background: transparent;
-  color: var(--text-muted);
+  color: rgba(255,255,255,.72);
   cursor: pointer;
-  font-size: .88rem;
+  font-size: .83rem;
   font-weight: 500;
   transition: background .15s, color .15s, border-color .15s;
 }
 
 .tab-btn:hover {
-  background: var(--surface2);
-  color: var(--text);
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border-color: rgba(255,255,255,.55);
 }
 
 .tab-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
+  background: #ffffff;
+  color: var(--uniblau);
+  border-color: #ffffff;
+  font-weight: 700;
 }
 
 /* ============================================================
@@ -108,50 +182,75 @@ h1 {
 .header-right {
   display: flex;
   align-items: center;
-  gap: .6rem;
+  gap: .55rem;
 }
 
-.time-label { color: var(--text-muted); font-size: .9rem; }
+.time-label { color: rgba(255,255,255,.6); font-size: .87rem; }
 
 .time-value {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: .03em;
-  color: var(--accent);
+  color: var(--unigruen);
   min-width: 5.5ch;
 }
 
 .ctrl-btn {
-  padding: .38rem .9rem;
-  border-radius: 6px;
-  border: none;
-  font-size: .9rem;
+  padding: .3rem .85rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: .87rem;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity .15s, transform .1s;
+  transition: opacity .15s, transform .1s, background .15s;
 }
 
 .ctrl-btn:active { transform: scale(.96); }
 
 #btn-start {
-  background: var(--accent);
-  color: #fff;
+  background: var(--unigruen);
+  color: #0a1628;
+  border-color: var(--unigruen);
 }
 
+#btn-start:hover { background: #b5be14; }
+
 #btn-start.running {
-  background: #e74c3c;
+  background: #e05252;
+  color: #fff;
+  border-color: #e05252;
 }
 
 .ctrl-btn--secondary {
-  background: var(--surface2);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
+  background: rgba(255,255,255,.13);
+  color: rgba(255,255,255,.82);
+  border-color: rgba(255,255,255,.3);
 }
 
 .ctrl-btn--secondary:hover {
-  color: var(--text);
-  border-color: var(--text-muted);
+  background: rgba(255,255,255,.22);
+  color: #fff;
+}
+
+.lang-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.45);
+  color: rgba(255,255,255,.85);
+  padding: .25rem .55rem;
+  border-radius: 4px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .08em;
+  transition: background .15s, color .15s;
+  margin-left: .2rem;
+}
+
+.lang-btn:hover {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  border-color: rgba(255,255,255,.65);
 }
 
 /* ============================================================
@@ -163,7 +262,7 @@ h1 {
 /* ============================================================
    Main content grid
    ============================================================ */
-main { flex: 1; padding: .7rem 1rem 1.5rem; }
+main { flex: 1; padding: .9rem 1.2rem 1.8rem; }
 
 .content-grid {
   display: grid;
@@ -182,14 +281,14 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
 .diagrams-col {
   display: flex;
   flex-direction: column;
-  gap: .6rem;
+  gap: .7rem;
 }
 
 .plot-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: .55rem .8rem;
+  padding: .6rem .9rem;
   box-shadow: var(--shadow);
 }
 
@@ -201,14 +300,14 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
 }
 
 .plot-label {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 800;
-  color: var(--accent);
-  letter-spacing: .05em;
+  color: var(--uniblau);
+  letter-spacing: .06em;
 }
 
 .plot-subtitle {
-  font-size: .8rem;
+  font-size: .83rem;
   color: var(--text-muted);
 }
 
@@ -216,18 +315,14 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
   display: block;
   width: 100%;
   height: auto;
-  background: var(--surface2);
-  border-radius: 6px;
+  background: var(--plot-bg);
+  border-radius: 5px;
   border: 1px solid var(--border);
 }
 
-.plot-svg--square {
-  max-height: 260px;
-}
-
-.plot-svg--unroll {
-  max-height: 260px;
-}
+.plot-svg--square  { max-height: 260px; }
+.plot-svg--unroll  { max-height: 310px; }
+.plot-svg--abc     { max-height: 200px; }
 
 /* ============================================================
    Legend
@@ -242,9 +337,10 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
 .legend-item {
   display: flex;
   align-items: center;
-  gap: .3rem;
-  font-size: .82rem;
-  color: var(--text-muted);
+  gap: .35rem;
+  font-size: .83rem;
+  color: var(--text);
+  font-weight: 500;
 }
 
 .legend-item::before {
@@ -270,41 +366,48 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
 .equations-col {
   display: flex;
   flex-direction: column;
-  gap: .9rem;
+  gap: .7rem;
   position: sticky;
-  top: 4rem;
-  max-height: calc(100vh - 5rem);
+  top: 3.8rem;
+  max-height: calc(100vh - 4.5rem);
   overflow-y: auto;
+  padding-right: .25rem;
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--uniblau-40) transparent;
+}
+
+@media (max-height: 780px) {
+  .equations-col { position: static; max-height: none; overflow-y: visible; }
 }
 
 .eq-section {
   background: var(--surface);
   border: 1px solid var(--border);
+  border-top: 3px solid var(--uniblau);
   border-radius: var(--radius);
-  padding: .8rem 1rem;
+  padding: .7rem 1rem;
   box-shadow: var(--shadow);
 }
 
 .eq-section h3 {
-  font-size: .92rem;
+  font-size: .94rem;
   font-weight: 700;
-  color: var(--accent2);
-  margin-bottom: .5rem;
-  letter-spacing: .02em;
+  color: var(--uniblau);
+  margin-bottom: .45rem;
+  letter-spacing: .01em;
 }
 
 .eq-section p {
-  font-size: .82rem;
+  font-size: .83rem;
   color: var(--text-muted);
-  line-height: 1.55;
+  line-height: 1.6;
   margin-top: .45rem;
 }
 
 .eq-box {
   background: var(--surface2);
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
   padding: .5rem .7rem;
   overflow-x: auto;
   font-size: .88rem;
@@ -318,8 +421,8 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
    ============================================================ */
 .trafo-diagram-wrapper {
   margin-top: .6rem;
-  background: var(--surface2);
-  border-radius: 6px;
+  background: var(--plot-bg);
+  border-radius: 5px;
   border: 1px solid var(--border);
   padding: .4rem;
   display: flex;
@@ -339,13 +442,74 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
 .param-grid {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: .2rem .8rem;
+  gap: .22rem .9rem;
   font-size: .83rem;
-  margin-top: .3rem;
+  margin-top: .35rem;
 }
 
 .param-name { color: var(--text-muted); }
-.param-val   { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.param-val  { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   Config section (interactive sliders)
+   ============================================================ */
+.config-section { border-top-color: var(--fak-ei); }
+.config-section h3 { color: var(--fak-ei); }
+
+.config-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .28rem .5rem;
+  align-items: center;
+  margin-top: .3rem;
+}
+
+.cfg-label {
+  font-size: .78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding-right: .3rem;
+}
+
+.cfg-slider {
+  width: 100%;
+  accent-color: var(--uniblau);
+  cursor: pointer;
+  height: 4px;
+}
+
+.cfg-number {
+  width: 5.2rem;
+  padding: .18rem .35rem;
+  font-size: .78rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfg-number:focus {
+  outline: 2px solid var(--uniblau);
+  outline-offset: 1px;
+}
+
+.cfg-derived {
+  margin-top: .45rem;
+  font-size: .8rem;
+  color: var(--text-muted);
+  padding: .3rem .45rem;
+  background: var(--surface2);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.cfg-derived-val {
+  font-weight: 700;
+  color: var(--fak-ei);
+  font-variant-numeric: tabular-nums;
+}
 
 /* ============================================================
    KaTeX overrides
@@ -353,18 +517,18 @@ main { flex: 1; padding: .7rem 1rem 1.5rem; }
 .katex { font-size: 1em !important; }
 
 /* ============================================================
-   SVG axis / arrow styles (used by render.js)
+   SVG axis / arrow styles (used by render.js / unused classes kept for compatibility)
    ============================================================ */
-.axis-line   { stroke: #3a4060; stroke-width: 1; }
-.axis-label  { fill: #8892b0; font-size: 11px; font-family: 'Segoe UI', sans-serif; }
-.trail       { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.arrow-head  { }
-.now-line    { stroke: #4f8ef7; stroke-width: 1.5; stroke-dasharray: 4 3; }
-.grid-line   { stroke: #252940; stroke-width: 0.8; }
+.axis-line  { stroke: #3a4060; stroke-width: 1; }
+.axis-label { fill: #8892b0; font-size: 11px; font-family: 'Segoe UI', sans-serif; }
+.trail      { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.arrow-head { }
+.now-line   { stroke: var(--uniblau); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.grid-line  { stroke: #252940; stroke-width: 0.8; }
 
 /* ============================================================
    Scrollbar
    ============================================================ */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--uniblau-40); border-radius: 3px; }
